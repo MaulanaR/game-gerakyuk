@@ -6,7 +6,7 @@ const assert=require('node:assert/strict')
  const p=await browser.newPage()
  await p.goto(process.env.GAME_URL||'http://127.0.0.1:4173')
  const result=await p.evaluate(async()=>{
- const {course,race}=await import('./race.js')
+ const {course,race}=await import(new URL('race.js',document.querySelector('script[type=module]').src))
  let frame
  window.requestAnimationFrame=cb=>{frame=cb;return 1}
  document.querySelector('#race').hidden=false

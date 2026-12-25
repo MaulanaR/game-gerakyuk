@@ -1,3 +1,4 @@
+import {loadHands,swing} from './hands.js'
 let model
 async function load(){
  const {FaceDetector,FilesetResolver}=await import('./vision_bundle.mjs')
@@ -10,7 +11,7 @@ export function motion(ref,pos,state){
  const jump=dy>.29 && !state.up
  return {lane,jump,duck:dy<-.68,up:dy>.12&&(state.up||jump)}
 }
-export function camera(count,update,error,shared){
+export function camera(count,update,error,shared,withHands=false){
  const box=document.querySelector('#cam'),video=box.querySelector('video'),canvas=box.querySelector('canvas'),ctx=canvas.getContext('2d')
  let stream,closed=false,timer,base,states=[],lastSeen=0
  const stop=()=>{closed=true;clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());video.srcObject=null;box.hidden=true;document.body.append(box)}
@@ -24,6 +25,8 @@ export function camera(count,update,error,shared){
    if(closed)return
    model??=load().catch(e=>{model=null;throw e})
    const detector=await model
+   const hands=withHands?await loadHands().catch(()=>null):null
+   const lastUp=Array(count).fill(-Infinity)
    if(closed)return
    const w=canvas.width=video.videoWidth,h=canvas.height=video.videoHeight
    const work=document.createElement('canvas')
@@ -48,6 +51,17 @@ export function camera(count,update,error,shared){
       ctx.strokeStyle='#42ffaf';ctx.strokeRect((p.x-p.w/2)*w,(p.y-p.h/2)*h,p.w*w,p.h*h)
       if(base)states[i]=motion(base[i],p,states[i]||{})
      })
+     if(hands&&base){
+      const now=performance.now()
+      for(const hand of hands.detectForVideo(work,now).landmarks){
+       const x=1-hand[9].x,i=Math.floor(x*count)
+       if(faces[i]&&states[i]&&swing(hand,faces[i])){
+        if(now-lastUp[i]>260)states[i].jump=true
+        lastUp[i]=now
+        ctx.fillStyle='#ffdb35';ctx.beginPath();ctx.arc(x*w,hand[9].y*h,13,0,Math.PI*2);ctx.fill()
+       }
+      }
+     }
      if(faces.every(Boolean))lastSeen=performance.now()
      update(faces,states.map((s,i)=>faces[i]?s:null),performance.now()-lastSeen)
      timer=setTimeout(tick,65)
@@ -59,5 +73,3 @@ export function camera(count,update,error,shared){
  start()
  return {stop,calibrate(faces){base=faces;states=[]}}
 }
-
-

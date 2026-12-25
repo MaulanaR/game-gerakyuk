@@ -1,3 +1,4 @@
+import {loadHands} from './hands.js'
 const $=id=>document.getElementById(id)
 const dock=$('dock'),video=dock.querySelector('video'),dialog=document.querySelector('dialog')
 let stream,detector,session=0,focus,previous,begin,locked=false,clearSince=0
@@ -46,11 +47,7 @@ export async function enableTV(fail,beep){
   if(id!==session){source.getTracks().forEach(t=>t.stop());return}
   stream=source;video.srcObject=source;await video.play()
   if(id!==session)return
-  if(!detector){
-   const {HandLandmarker,FilesetResolver}=await import('./vision_bundle.mjs')
-   const files=await FilesetResolver.forVisionTasks('./wasm')
-   detector=await HandLandmarker.createFromOptions(files,{baseOptions:{modelAssetPath:'./hand.task'},numHands:1,runningMode:'VIDEO',minHandDetectionConfidence:.45})
-  }
+  detector??=await loadHands()
   const canvas=document.createElement('canvas');canvas.width=320;canvas.height=Math.round(320*video.videoHeight/video.videoWidth)
   const ctx=canvas.getContext('2d')
   previous='';locked=false
@@ -62,7 +59,7 @@ export async function enableTV(fail,beep){
     syncTV()
     ctx.drawImage(video,0,0,canvas.width,canvas.height)
     const now=performance.now()
-    const action=gesture(detector.detectForVideo(canvas,now).landmarks[0])
+    const action=detector.detectForVideo(canvas,now).landmarks.map(gesture).find(Boolean)||''
     if(action!==previous){begin=now;previous=action}
     if(!action){
      if(!clearSince)clearSince=now
@@ -86,5 +83,3 @@ export async function enableTV(fail,beep){
   tick()
  }catch(e){if(id===session){disableTV();fail(e)}}
 }
-
-

@@ -25,3 +25,18 @@ dialog{border:0;border-radius:28px;padding:28px;width:min(460px,94vw);color:inhe
 @media(max-width:940px){#dock{width:200px;font-size:13px;bottom:5px;right:5px}dialog:has(#dock){padding-bottom:140px}dialog #dock{position:sticky;bottom:-135px;width:100%;display:grid;grid-template-columns:42% 1fr;align-items:center;padding:6px}dialog #monitor{grid-row:span 3}#monitor div{font-size:20px}}
 @media(max-width:760px){#tv{width:35px}nav button{font-size:0;padding:4px;gap:0}}
 @media(max-width:365px){.brand svg{display:none}}
+@media(min-width:1020px){#cards{grid-template-columns:repeat(4,1fr);gap:18px}.card .info{padding:13px 7px 9px}.card h3{font-size:21px}.card .round{width:37px;height:37px}}
+@media(min-width:580px) and (max-width:1019px){#cards{grid-template-columns:repeat(2,1fr)}}
+@media(max-height:770px){dialog{padding:18px 24px}dialog label{margin-top:9px}dialog h2{margin-bottom:6px}.levels{gap:7px}.levels button{padding:5px}.options button{padding:8px}}
+#tip{font-size:15px;color:#113f82}
+@media(max-aspect-ratio: 4/5){
+ .dualSport #lanes{flex-direction:column}
+ .dualSport .pad{bottom:1.5%}
+ .dualSport .pad button{height:33px;font-size:21px}
+ .dualSport .hud{font-size:11px;top:4px;padding:4px}
+ #race.dualSport #cam{top:65px;width:16vw}
+}
+@media(max-height:540px){
+ .hud{top:2px;padding:3px 5px;font-size:11px}
+ .pad button{height:32px}
+}

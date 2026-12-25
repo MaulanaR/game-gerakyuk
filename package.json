@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test/levels.cjs && node test/tv.cjs",
+    "test": "node test/levels.cjs && node test/sports.cjs && node test/tv.cjs && node test/badminton.cjs",
     "start": "node server.cjs"
   },
   "keywords": [],
