@@ -1,0 +1,87 @@
+import {renderer} from './draw.js'
+export function course(level){
+ const speed=8+level*.45,interval=2.35-level*.062,items=[]
+ let seed=level*7231
+ const random=()=>((seed=seed*16807%2147483647)/2147483647)
+ let safe=0
+ const rows=9+level
+ for(let i=0;i<rows;i++){
+  const t=4+i*interval
+  const prev=safe
+  safe=Math.max(-1,Math.min(1,safe+(random()<.5?-1:1)))
+  if(prev===safe)safe=0
+  const jump=i%5===3||level>=10&&i%4===1
+  for(let l=-1;l<=1;l++){
+   if(jump)items.push({t,l,type:'bar'})
+   else if(l===prev||level>=5&&l!==safe)items.push({t,l,type:level>=3&&random()<.55?'wall':'bar'})
+  }
+  for(let k=0;k<3;k++)items.push({t:t-interval*(.73-k*.22),l:safe,type:'coin'})
+ }
+ items.sort((a,b)=>a.t-b.t)
+ return {speed,items,duration:4+rows*interval}
+}
+export function race(level,num,beep,finish){
+ const {items,speed,duration}=course(level)
+ const lanes=document.querySelector('#lanes'),progress=document.querySelector('progress'),count=document.querySelector('#count')
+ lanes.replaceChildren()
+ let time=-3,paused=false,done=false,frame,last=performance.now(),prevCount
+ const players=Array.from({length:num},(_,i)=>{
+  const el=document.createElement('div');el.className='pane'
+  el.innerHTML='<canvas></canvas><div class="hud"></div><div class="pad"><button aria-label="Kiri">←</button><button aria-label="Lompat">↑</button><button aria-label="Kanan">→</button></div>'
+  lanes.append(el)
+  const p={view:renderer(el.firstChild),hud:el.children[1],items:items.map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:3,hit:0}
+  el.querySelectorAll('button').forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();move(i,k-1)})
+  return p
+ })
+ function move(i,d,absolute=false){
+  const p=players[i]
+  if(paused||done||!p?.lives)return
+  if(absolute)p.lane=d
+  else if(d)p.lane=Math.min(1,Math.max(-1,p.lane+d))
+  else if(!p.jump&&time>=-.2){p.jump=.84;beep(330,650)}
+ }
+ function key(e){
+  if(e.repeat)return
+  const keys=['a','w','d','arrowleft','arrowup','arrowright']
+  const k=keys.indexOf(e.key.toLowerCase())
+  if(k!==-1){e.preventDefault();move(num===2&&k>2?1:0,k%3-1)}
+  if(e.code==='Space'){e.preventDefault();move(0,0)}
+ }
+ function resize(){players.forEach(p=>p.view.resize())}
+ addEventListener('keydown',key);addEventListener('resize',resize)
+ resize();function stop(){done=true;cancelAnimationFrame(frame);removeEventListener('keydown',key);removeEventListener('resize',resize)}
+ function tick(now){
+  const dt=Math.min(.1,(now-last)/1000);last=now
+  if(done||paused)return
+  time+=dt
+  progress.value=Math.max(0,time/duration)
+  const n=time<0?Math.ceil(-time):''
+  if(prevCount!==n){count.textContent=n;prevCount=n;beep(n?400:780,500)}
+  players.forEach((p,i)=>{
+   if(p.lives){
+    p.x+=Math.sign(p.lane-p.x)*Math.min(Math.abs(p.lane-p.x),dt*7)
+    p.hit=Math.max(0,p.hit-dt)
+    p.jump=Math.max(0,p.jump-dt)
+    p.height=4*(p.jump/.84)*(1-p.jump/.84)
+    for(const a of p.items){
+     if(a.t>time)break
+     if(a.checked)continue
+     a.checked=true
+     if(Math.abs(a.l-p.x)>.5)continue
+     if(a.type==='coin'){p.coins++;a.taken=true;beep(850,1150)}
+     else if(!p.hit&&(a.type==='wall'||p.height<.39)){p.lives--;p.hit=1;beep(210,70)}
+    }
+   }
+   const label='P'+(i+1)+'  '+(p.lives?'♥'.repeat(p.lives):'Selesai')+'  🪙 '+p.coins
+   if(p.hud.textContent!==label)p.hud.textContent=label
+   p.view.paint(p,p.items,Math.max(time,0),speed,i)
+  })
+  if(time>=duration||!players.some(p=>p.lives)){
+   stop();finish(players);return
+  }
+  frame=requestAnimationFrame(tick)
+ }
+ frame=requestAnimationFrame(tick)
+ return {move,stop,pause(){paused=true;cancelAnimationFrame(frame)},resume(){paused=false;last=performance.now();frame=requestAnimationFrame(tick)}}
+}
+

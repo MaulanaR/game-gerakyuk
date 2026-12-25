@@ -1,0 +1,7 @@
+node_modules/
+*.jpg
+*.gz
+*.tar
+.env*
+dist/
+*.log
