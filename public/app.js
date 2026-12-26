@@ -1,5 +1,5 @@
 import {quiz,quizRules} from './quiz.js'
-import {configure,settings,sfx,background} from './audio.js?v=5'
+import {configure,settings,sfx,background} from './audio.js?v=6'
 import {sports,rules} from './sports.js?v=4'
 import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=4'
 import {icon} from './icons.js'
@@ -36,8 +36,8 @@ function speaker(){
 function soundPanel(close){
  const {volume,nature}=settings()
  modal('Pengaturan suara',`
- <p>Desiran angin dan efek permainan tanpa musik.</p>
- <label for="nature">Desiran angin <output id="bgVal"></output></label>
+ <p>Angin, kicauan burung sesekali, dan efek permainan tanpa musik.</p>
+ <label for="nature">Suara alam <output id="bgVal"></output></label>
  <input type="range" min="0" max="100" id="nature" value="${nature}">
  <label for="effects">Efek permainan <output id="fxVal"></output></label>
  <input type="range" min="0" max="100" id="effects" value="${volume}">

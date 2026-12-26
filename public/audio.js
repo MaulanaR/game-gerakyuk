@@ -1,4 +1,4 @@
-// Wind ambience and short bursts of filtered noise. No oscillators or score.
+// Wind, occasional birds and short bursts of filtered noise. No oscillators or score.
 let context,fx,ambient,master,scene='home',enabled=true,volume=68,nature=34
 const buffers=new Map(),playing=new Map(),last=new Map(),effects=new Set()
 const mix={home:.26,race:.33,badminton:.32,rope:.25,basket:.34,car:.48,number:.22,fruit:.24,color:.22}
@@ -19,7 +19,7 @@ function adjust(){
 export function configure(on,v=volume,n=nature){
  enabled=on;volume=clamp(v);nature=clamp(n)
  try{localStorage.gerakSound=on?'on':'off';localStorage.gyFx=volume;localStorage.gyNature=nature}catch{}
- adjust();if(on)unlock()
+ adjust();if(on)unlock();else stopBird()
 }
 function unlock(){
  if(!enabled||document.hidden)return
@@ -41,13 +41,40 @@ for(const type of ['pointerdown','keydown','click'])document.addEventListener(ty
 },true)
 document.addEventListener('visibilitychange',()=>{
  adjust()
- if(document.hidden)context?.suspend().catch(()=>{})
+ if(document.hidden){stopBird();context?.suspend().catch(()=>{})}
  else if(context)unlock()
 })
+let bird,chirp
+function stopBird(){
+ if(!chirp)return
+ chirp.onended=null
+ chirp.stop()
+ chirp=null
+}
+function scheduleBird(first=false){
+ if(chirp||!bird||!enabled||!nature||document.hidden||!mix[scene])return
+ const src=context.createBufferSource(),gain=context.createGain()
+ src.buffer=bird
+ src.playbackRate.value=.93+Math.random()*.14
+ gain.gain.value=.18+Math.random()*.06
+ src.connect(gain).connect(ambient)
+ chirp=src
+ src.onended=()=>{
+  if(chirp!==src)return
+  chirp=null
+  scheduleBird()
+ }
+ src.start(context.currentTime+(first?4+Math.random()*4:20+Math.random()*25))
+}
 async function load(name){
  const r=await fetch(name+'.mp3')
  if(!r.ok)throw Error('Audio unavailable')
  const b=await context.decodeAudioData(await r.arrayBuffer())
+ if(name==='bird'){
+  bird=b
+  scheduleBird(true)
+  return
+ }
  const n=Math.floor(b.sampleRate*.46),end=b.length-n
  // Overlap the end of the recording with its beginning to conceal the seam.
  for(let i=0;i<b.numberOfChannels;i++){
@@ -65,9 +92,12 @@ async function load(name){
 function atmosphere(){
  if(!context)return
  const level=mix[scene]??0
- if(level&&nature&&enabled&&!buffers.has('wind')){
-  buffers.set('wind',load('wind').catch(()=>buffers.delete('wind')))
- }
+ if(level&&nature&&enabled&&!document.hidden){
+  for(const name of ['wind','bird']){
+   if(!buffers.has(name))buffers.set(name,load(name).catch(()=>buffers.delete(name)))
+  }
+  scheduleBird(true)
+ }else stopBird()
  playing.get('wind')?.gain.setTargetAtTime(level,context.currentTime,.25)
 }
 export function background(kind){

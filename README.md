@@ -21,7 +21,7 @@ Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` la
 
 ## Audio
 
-Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume desiran angin dan efek secara terpisah. Pengaturan disimpan di perangkat ini. Suara aktif setelah interaksi pertama sesuai kebijakan browser. Latar hanya memakai suara angin sintetis yang dibuat dengan Sound. Efek pendek dibuat di Web Audio dari derau yang disaring dan mengikuti aksi pemain. Tidak ada musik atau trek instrumen.
+Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume suara alam dan efek secara terpisah. Pengaturan disimpan di perangkat ini. Suara aktif setelah interaksi pertama sesuai kebijakan browser. Desiran angin dan kicauan burung dibuat dengan Sound. Setelah kicauan pertama, jeda antarkicauan diacak antara 20 dan 45 detik. Efek pendek dibuat di Web Audio dari derau yang disaring dan mengikuti aksi pemain. Tidak ada musik atau trek instrumen.
 
 ## Pengembangan
 Daftar permainan ada di public/app.js. Tampilan dan kontrol terpisah dari logika level (race.js, sports.js, quiz.js) dan gambar Canvas (draw.js, court.js). Setelah npm ci, jalankan server, lalu npm test dengan Chrome terpasang. Data uji berupa gambar sintetis di folder test, tidak ikut dihosting.
