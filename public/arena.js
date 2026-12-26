@@ -1,5 +1,5 @@
 import {create,load} from './valley.js?v=12'
-import {court} from './court.js?v=12'
+import {court} from './court.js?v=13'
 
 let assets
 const pool=[]
@@ -28,7 +28,7 @@ export function arena(canvas,kind,i){
   view?.canvas.removeEventListener('webglcontextlost',fallback)
  }
  if(kind!=='rope'){
-  assets??=load('./arena.glb?v=12').catch(e=>{assets=null;throw e})
+  assets??=load('./arena.glb?v=13').catch(e=>{assets=null;throw e})
   assets.then(data=>{
    if(done)return
    view=pool[i]??=create(data)
@@ -69,22 +69,25 @@ export function arena(canvas,kind,i){
   d('shadow',x,.07,0)
   if(bad||lane!==p.lane)d('arrow',a,2.91+.09*Math.cos(time*8),-.75)
   const name=bad?'panda':'bear'
-  d(i?'rose':bad?'jade':'sky',x,y,0)
-  d(name,x,y+Math.max(.12,(height-y-1)*.69/9),-.05,1,1,1,.12*(p.lane-p.x))
+  // The net and hoop are along negative Z. Rotate the entire player.
+  const facing=Math.PI-.14*(p.lane-p.x)
+  d(i?'rose':bad?'jade':'sky',x,y,0,1,1,1,facing)
+  d(i?'two':'one',x,y+.695,.345)
+  d(name,x,y+Math.max(.12,(height-y-1)*.69/9),-.05,1,1,1,facing)
   for(const s of [-1,1]){
-   d('shoe',x+s*.218,y,0,1,1,1,0,s*(p.lane-p.x)*.75)
-   d(bad?'paw':'arm',x+s*.47,y+.79+swing*.2,.15,1,1,1,0,.58-swing*.9)
+   d('shoe',x+s*.218,y,0,1,1,1,facing,s*(p.lane-p.x)*.75)
+   d(bad?'paw':'arm',x+s*.52,y+.79+swing*.2,-.13,1,1,1,facing,.48+swing*.58)
   }
   if(bad){
-   d('racket',x+.765,y+1.04,.44,1,1,1,0,.33+swing*1.43)
+   d('racket',x+.72,y+1.04,-.29,1,1,1,Math.PI,.24+swing*1.13)
    const approach=clamp(t/.64)
-   const z=played?1-u*12:-10+11*approach
+   const z=played?-.82-u*12:-10+9.18*approach
    d('birdie',played?p.shot*2.7+.62-u*.62:a+.62*approach,
     played?1.62+(hit?Math.sin(u*2.9)*1.93:-u*1.46):2.7-1.08*approach+Math.sin(approach*3.14),z,1,1,1,0,-.5)
   }else if(played){
    const dest=hit?a:a+1.14
-   d('ball',(p.shot*2.7+.58)*(1-u)+dest*u,1.05+1.24*u+2.15*Math.sin(u*Math.PI),.58-4.58*u,1,1,1,u*6)
-  }else d('ball',x+.68,.53+.48*Math.abs(Math.sin(time*6)),.49)
+   d('ball',(p.shot*2.7+.58)*(1-u)+dest*u,1.05+1.24*u+2.15*Math.sin(u*Math.PI),-.33-3.67*u,1,1,1,u*6)
+  }else d('ball',x+.68,.53+.48*Math.abs(Math.sin(time*6)),-.27)
  }
  return {resize,stop,paint}
 }

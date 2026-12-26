@@ -1,4 +1,4 @@
-import {arena} from './arena.js?v=12'
+import {arena} from './arena.js?v=13'
 
 export function rules(kind,level){
  const turns=10+Math.floor(level/3)

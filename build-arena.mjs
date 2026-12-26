@@ -26,6 +26,14 @@ export function arena({mesh,box,stone,beam,cone,plane,circle,face,sides,pi}){
    box(gold,0,.712,.317,.21,.18,.06,.015)
   })
  }
+ mesh('one',()=>{
+  box(white,0,0,0,.065,.28,.025)
+  box(white,-.04,.104,0,.09,.062,.025)
+ })
+ mesh('two',()=>{
+  for(const y of [-.114,0,.114])box(white,0,y,0,.2,.055,.025)
+  for(const s of sides)box(white,s*.073,s*.057,0,.055,.12,.025)
+ })
  mesh('shoe',()=>{
   box(ink,0,.235,0,.226,.26,.27,.04)
   box(red,0,.126,.075,.325,.17,.47,.06)

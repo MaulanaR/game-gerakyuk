@@ -1,6 +1,6 @@
 import {quiz,quizRules} from './quiz.js?v=7'
 import {configure,settings,sfx,background} from './audio.js?v=8'
-import {sports,rules} from './sports.js?v=12'
+import {sports,rules} from './sports.js?v=13'
 import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=9'
 import {icon} from './icons.js'
 import {camera} from './camera.js?v=9'

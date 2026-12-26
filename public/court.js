@@ -42,9 +42,9 @@ export function court(canvas,kind,player){
    oval(d*14,-16,10,16,limb);oval(d*17,-6,15,8,'#ed3546');oval(d*17,-3,15,4,white)
    const handY=-44-(rope?tilt*(d>0?24:12):action*23)
    line(d*16,-45,d*43,handY,limb,15);oval(d*43,handY,10,10,limb)
-   if(bad&&d===1)racket(43,handY,back?.85:.95-action*1.14)
+   if(bad&&d===1)racket(43,handY,(back?.85:.95)-action*1.14)
   }
-  oval(0,-40,26,28,team);oval(0,-62,15,5,ink);text(player&&!back?'2':'1',0,-30,25,white)
+  oval(0,-40,26,28,team);oval(0,-62,15,5,ink);text(player?'2':'1',0,-30,25,white)
   // The head moves with the shirt, keeping a narrow strip of clear space.
   c.translate(0,8)
   for(const d of [-1,1]){
@@ -84,7 +84,7 @@ export function court(canvas,kind,player){
   for(let d of [-1,1])line(145*d,335,d*322,610,white,4)
   for(let y of [335,428,573])line(-150-(y-335)*.65,y,150+(y-335)*.65,y,white,4)
   if(bad){
-   mascot(0,351,.64,0,true)
+   mascot(0,351,.64,0,false)
    box(-234,320,468,62,'#18476566')
    for(let i=-232;i<=232;i+=10)line(i,320,i,382,'#e1efffaa',1)
    for(let i=321;i<=382;i+=10)line(-234,i,234,i,'#e1efffaa',1)
@@ -143,7 +143,7 @@ export function court(canvas,kind,player){
    c.bezierCurveTo(-182,y,-102,y,0,y);c.bezierCurveTo(102,y,182,y,43,486-jump);c.stroke()
   }
   if(rope&&t<.37)drawRope()
-  mascot(x,530-jump,1,pulse)
+  mascot(x,530-jump,1,pulse,!rope)
   if(rope&&t>=.37)drawRope()
   if(basket){
    const f=played?clamp(elapsed/(period*.18)):0
