@@ -1,6 +1,6 @@
 # GerakYuk!
 
-Portal game olahraga gratis berbasis web. Empat game tersedia dengan 20 level per game dan mode satu atau dua pemain lokal. Lari-larian memiliki tiga rel. Badminton, Lompat Tali, dan Basket Mania memakai tantangan poin dengan batas waktu. Dalam mode berdua, masing-masing pemain mendapat tantangan yang sama di bidang terpisah.
+Portal game olahraga gratis berbasis web. Delapan game tersedia dengan 20 level per game dan mode satu atau dua pemain lokal. Lari-larian memiliki tiga rel. Badminton, Lompat Tali, dan Basket Mania memakai tantangan poin dengan batas waktu. Balap Mobil memakai waktu finis. Tebak Angka, Tebak Buah, dan Tebak Warna memiliki tiga pilihan jawaban per soal. Dalam mode berdua, masing-masing pemain mendapat tantangan yang sama di bidang terpisah.
 
 ## Menjalankan
 Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` lalu buka http://127.0.0.1:4173. Seluruh aset ada di public sehingga permainan lokal tidak membutuhkan internet. Untuk hosting, sajikan isi public melalui HTTPS dengan tipe MIME JavaScript untuk .mjs dan application/wasm untuk .wasm.
@@ -12,11 +12,18 @@ Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` la
 - Tahan tangan kanan di atas kepala sekitar dua detik untuk jeda. Turunkan lalu angkat lagi untuk kembali ke koleksi game. Tangan kiri melanjutkan permainan dari jeda.
 - Setelah berhasil, level 1–19 lanjut otomatis setelah lima detik tanpa kalibrasi ulang. Gerakkan pilihan atau sentuh dialog untuk membatalkan.
 - Badminton dan Basket Mania memakai arah badan untuk memilih posisi. Angkat telapak setinggi wajah saat penanda masuk zona hijau, lalu turunkan sebelum giliran berikutnya. Lompat kecil juga bisa menjadi pemicu pukulan atau lemparan. Untuk Lompat Tali, lompat saat penanda hijau.
+- Balap Mobil memakai posisi badan untuk menyalip. Angkat tangan sebentar untuk mengaktifkan turbo selama 1,35 detik. Turbo bisa dipakai lagi setiap empat detik. Pemain yang finis tercepat menang.
+- Untuk kuis, geser badan ke jawaban lalu angkat tangan sebentar. Alternatifnya ketuk jawaban atau pilih dengan tombol arah lalu tekan atas. Dalam mode berdua, jawaban benar ditampilkan sesudah kedua pemain menjawab atau waktu habis.
+- Saat kelinci gagal melompati tali, animasi tersandung, jatuh, dan bangun berjalan otomatis. Pemain lain tetap bermain.
 - Tombol layar, A/W/D (P1) dan panah (P2) juga tersedia. Saat sendiri bisa memakai keduanya.
 - Pemrosesan kamera lokal. Mode TV tetap memakai kamera saat di menu hingga dimatikan. Gunakan Matikan Mode TV untuk menghentikan kamera.
 - Gunakan browser modern dengan WebAssembly dan WebGL untuk kamera. Pilih tombol jika perangkat lambat.
 
+## Audio
+
+Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume latar alam dan efek secara terpisah. Pengaturan disimpan di perangkat ini. Suara aktif setelah interaksi pertama sesuai kebijakan browser. Dua rekaman sintetis (aliran air dan angin) dibuat dengan Sound. Efek pendek dibuat di Web Audio dari derau yang disaring dan mengikuti aksi pemain. Tidak ada musik atau trek instrumen.
+
 ## Pengembangan
-Daftar permainan ada di public/app.js. Tampilan dan kontrol terpisah dari logika level (race.js, sports.js) dan gambar Canvas (draw.js, court.js). Setelah npm ci, jalankan server, lalu npm test dengan Chrome terpasang. Data uji berupa gambar sintetis di folder test, tidak ikut dihosting.
+Daftar permainan ada di public/app.js. Tampilan dan kontrol terpisah dari logika level (race.js, sports.js, quiz.js) dan gambar Canvas (draw.js, court.js). Setelah npm ci, jalankan server, lalu npm test dengan Chrome terpasang. Data uji berupa gambar sintetis di folder test, tidak ikut dihosting.
 
 Ilustrasi dibuat khusus untuk proyek ini. Font Fredoka dan Nunito memakai lisensi OFL di public. MediaPipe Tasks Vision, Pose Landmarker Lite, BlazeFace short range dan Hand Landmarker dari Google MediaPipe digunakan untuk pelacakan lokal (Apache 2.0). Semua level bebas dimainkan tanpa pembayaran.

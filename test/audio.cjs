@@ -1,0 +1,43 @@
+const {chromium}=require('playwright'),assert=require('node:assert/strict')
+;(async()=>{
+ const b=await chromium.launch({channel:'chrome'})
+ try{
+ const p=await b.newPage()
+ await p.addInitScript(()=>{
+ const connect=AudioNode.prototype.connect
+ AudioNode.prototype.connect=function(dest,...args){
+  if(dest===this.context.destination&&!window.tap){
+   const ctx=this.context
+   const tap=window.tap=ctx.createScriptProcessor(4096,1,1)
+   window.parts=[];window.rate=ctx.sampleRate
+   tap.onaudioprocess=e=>window.parts.push(e.inputBuffer.getChannelData(0).slice())
+   connect.call(this,tap);connect.call(tap,dest)
+  }
+  return connect.call(this,dest,...args)
+ }
+ })
+ await p.goto(process.env.GAME_URL||'http://127.0.0.1:4173')
+ await p.click('#sound')
+ await p.waitForFunction(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.mp3')).length>=2)
+ await p.waitForTimeout(1200)
+ const mix=await p.evaluate(async()=>{
+ const {sfx,configure,background}=await import('./audio.js')
+ const wait=ms=>new Promise(r=>setTimeout(r,ms))
+ window.parts=[]
+ await wait(700)
+ const rms=()=>Math.max(...parts.map(a=>Math.sqrt(a.reduce((s,x)=>s+x*x,0)/a.length)))
+ const bed=rms()
+ for(const effect of ['click','knock','step','move','jump','rope','racket','basket','fall','miss','pop','finish']){
+  sfx(effect);await wait(440)
+ }
+ const active=rms(),data=parts.slice()
+ configure(false);await wait(400);window.parts=[];await wait(400)
+ return {bed,active,silent:rms(),rate,samples:data.flatMap(a=>Array.from(a,x=>Math.round(32767*x)))}
+ })
+ const {samples,rate,...levels}=mix
+ console.log(levels)
+ assert(levels.active>levels.bed&&levels.bed>.00001&&levels.silent<.00001)
+ if(process.env.REVIEW_AUDIO)require('node:fs').writeFileSync('test/listen.pcm',Buffer.from(new Int16Array(samples).buffer))
+ console.log('Mix sample rate',rate)
+ }finally{await b.close()}
+})()

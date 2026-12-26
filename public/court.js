@@ -35,16 +35,18 @@ export function court(canvas,kind,player){
   }
   c.restore()
  }
- function mascot(x,y,s,action,back=false){
+ function mascot(x,y,s,action,back=false,tilt=0){
   c.save();c.translate(x,y);c.scale(s,s)
+  if(tilt){c.translate(-20*tilt,-36);c.rotate(tilt*1.49);c.translate(0,36)}
   for(const d of [-1,1]){
    oval(d*14,-16,10,16,limb);oval(d*17,-6,15,8,'#ed3546');oval(d*17,-3,15,4,white)
-   const handY=-44-(rope?0:action*23)
+   const handY=-44-(rope?tilt*(d>0?24:12):action*23)
    line(d*16,-45,d*43,handY,limb,15);oval(d*43,handY,10,10,limb)
    if(bad&&d===1)racket(43,handY,back?.85:.95-action*1.14)
   }
   oval(0,-40,26,28,team);oval(0,-62,15,5,ink);text(player&&!back?'2':'1',0,-30,25,white)
-  // Keep the lowest point of the head above the shoulders in every pose.
+  // The head moves with the shirt, keeping a narrow strip of clear space.
+  c.translate(0,8)
   for(const d of [-1,1]){
    oval(d*26,-133,rope?11:14,rope?33:14,limb,d*.24)
    oval(d*26,-133,rope?5:8,rope?25:8,'#ffadab',d*.24)
@@ -53,7 +55,8 @@ export function court(canvas,kind,player){
   if(!back){
    for(const d of [-1,1]){
     if(bad)oval(d*16,-111,12,14,ink,d*-.4)
-    oval(d*16,-111,6,8,ink);oval(d*16-2,-114,2.5,3,white)
+    if(tilt>.6){line(d*16-5,-114,d*16+4,-111,ink,3);line(d*16+4,-111,d*16-5,-107,ink,3)}
+    else{oval(d*16,-111,6,8,ink);oval(d*16-2,-114,2.5,3,white)}
     oval(d*25,-98,6,3,'#ff928d')
    }
    oval(0,-98,13,9,basket?'#ffd092':white);oval(0,-102,5,3,ink)
@@ -99,7 +102,9 @@ export function court(canvas,kind,player){
   const x=p.x*157,tx=lane*157,played=p.attempt===n,ok=p.hit===n,elapsed=time-p.action
   const pulse=Math.sin(Math.PI*clamp(elapsed/.57))
   const green=Math.abs(t-.64)<=radius,aligned=lane===p.lane
-  const msg=played?(ok?'+1  Hebat!':p.shot!==lane?'Salah arah':'Coba lagi!'):t>.64+radius?'Terlambat':green&&aligned?label+'!':rope?'Siap lompat':lane===0?'Tengah':lane<0?'←  Kiri':'Kanan  →'
+  const age=time-p.trip
+  const falling=rope&&age<.65
+  const msg=falling?'Tersandung!':played?(ok?'+1  Hebat!':p.shot!==lane?'Salah arah':'Coba lagi!'):t>.64+radius?'Terlambat':green&&aligned?label+'!':rope?'Siap lompat':lane===0?'Tengah':lane<0?'←  Kiri':'Kanan  →'
   const color=played?(ok?'#097951':'#b3284b'):green&&aligned?'#097951':ink
   box(-127,74,254,49,color);text(msg,0,106,26,white)
   box(-125,132,250,14,ink);box(-125+250*(.64-radius),132,500*radius,14,'#62f792')
@@ -116,6 +121,24 @@ export function court(canvas,kind,player){
     line(tx+j*10,248,tx+j*6,290,white,2);line(tx+j*10,248,tx-j*6,290,white,2)
    }
    line(tx-32,248,tx+32,248,'#e63925',7)
+  }
+  if(falling){
+   const f=clamp(age/.29),rise=clamp((age-.39)/.26)
+   const tilt=f*f*(1-rise*rise*(3-2*rise))
+   const impact=age-.29
+   const bounce=impact>=0?Math.sin(Math.PI*clamp(impact/.13))*7:0
+   const lift=Math.sin(Math.PI*f)*15+bounce
+   oval(x+12*tilt,531,45+45*tilt,10,'#10294750')
+   c.strokeStyle='#ec3a81';c.lineWidth=7;c.beginPath()
+   c.moveTo(-55,487+tilt*23);c.quadraticCurveTo(-150,555,-38,531)
+   c.quadraticCurveTo(40,533,74,505+tilt*22);c.stroke()
+   mascot(x,530-lift,1,0,false,tilt)
+   if(impact>=0&&impact<.28){
+    c.save();const a=impact/.28;c.globalAlpha=1-a
+    for(let k=0;k<9;k++)oval(21+(k-4)*(15+14*a),528-(12+k%3*15)*Math.sin(a*3),5+8*a,4+6*a,white)
+    c.restore()
+   }
+   return
   }
   oval(x,531,45,10,'#10294750')
   const jump=rope?Math.sin(Math.PI*clamp(elapsed/(period*.49)))*78:0

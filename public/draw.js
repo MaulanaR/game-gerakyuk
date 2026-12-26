@@ -42,7 +42,7 @@ function runner(c,t,j,p){
   c.stroke()
  }
  oval(c,0,-60,32,12,p?'#b882ff':'#34e3de')
- c.translate(0,-29);for(const d of [-1,1]){
+ c.translate(0,-21);for(const d of [-1,1]){
   oval(c,d*31,-111,16,16,dark);oval(c,d*31,-110,11,11,'#ffaf36')
  }
  oval(c,0,-90,44,33,'#ed7516');oval(c,0,-94,43,30,'#ff9d1c')
@@ -61,7 +61,32 @@ function backdrop(w,h){
   rect(c,0,h*.29,w,h,'#8cd43d')
  })
 }
-export function renderer(canvas){
+function vehicle(c,paint,boost){
+ function box(x,y,w,h,r,color){
+  c.fillStyle=color;c.beginPath()
+  if(c.roundRect)c.roundRect(x,y,w,h,r)
+  else c.rect(x,y,w,h)
+  c.fill()
+ }
+ oval(c,0,-4,58,11,'#14193466')
+ for(const d of [-1,1])box(d*42-11,-31,22,34,5,'#152037')
+ box(-43,-72,86,52,20,paint)
+ box(-35,-68,70,34,13,'#193350')
+ poly(c,'#5b8aa9',-27,-64,26,-64,10,-49,-31,-46)
+ box(-55,-47,110,40,11,paint)
+ box(-49,-17,98,12,5,'#263449')
+ box(-11,-44,22,25,2,'#fff5ce')
+ for(const d of [-1,1]){
+  box(d*32-15,-38,30,13,6,'#89182d')
+  box(d*32-11,-35,22,7,4,'#ffb193')
+  box(d*30-5,-55,10,10,2,'#1d2640')
+  oval(c,d*31,-10,7,5,'#758296')
+  if(boost)poly(c,'#53eeff',d*31-7,-9,d*31+7,-9,d*31,29)
+ }
+ box(-53,-60,106,9,4,'#202949')
+ box(-53,-60,106,4,2,paint)
+}
+export function renderer(canvas,car=false){
  const c=canvas.getContext('2d',{alpha:false})
  let w,h,bg
  const resize=()=>{
@@ -74,9 +99,20 @@ export function renderer(canvas){
   const y=z=>h*(.285+.52*z),x=(lane,z)=>center+lane*gap*z
   c.drawImage(bg,0,0)
   function strip(l,r,a,b,col){poly(c,col,x(l,a),y(a),x(r,a),y(a),x(r,b),y(b),x(l,b),y(b))}
+  const dist=time*speed
+  if(car){
+   strip(-1.65,1.65,0,1.4,'#fff8e1')
+   strip(-1.52,1.52,0,1.4,'#515f78')
+   for(let i=24;i>=-1;i--){
+    const z=1/(1+(i*2-dist%2)*.113)
+    for(const d of [-1,1]){
+     strip(d*.5-.022,d*.5+.022,z,z+.115*z*z,'#fff')
+     strip(d*1.52,d*1.65,z,z+.115*z*z,'#f34336')
+    }
+   }
+  }else{
   strip(-1.63,1.63,0,1.4,'#e9ab6b')
   strip(-1.5,1.5,0,1.4,'#a56441')
-  const dist=time*speed
   for(let i=36;i>=-2;i--){
    const z=1/(1+(i-dist%1)*.113)
    strip(-1.5,1.5,z,z+.052*z*z,i%2?'#d99050':'#db9658')
@@ -85,6 +121,7 @@ export function renderer(canvas){
    strip(l+d-.05,l+d+.05,0,1.4,'#604639')
    strip(l+d-.035,l+d+.035,0,1.4,'#9da6bd')
    strip(l+d-.03,l+d,0,1.4,'#fcf9ec')
+  }
   }
   for(let i=10;i>=0;i--){
    const z=1/(1+(i*5-dist%5)*.113)
@@ -99,7 +136,12 @@ export function renderer(canvas){
    c.save();c.translate(x(player.x,1),y(1));c.scale(unit,unit)
    oval(c,0,0,42,10,'#4a241d73')
    if(player.hit>0&&Math.floor(time*10)%2)c.globalAlpha=.45
-   runner(c,time,player.height,index);c.restore()
+   if(car){
+    const ratio=gap/(150*unit)
+    c.scale(ratio,ratio);c.rotate((player.lane-player.x)*.13)
+    vehicle(c,index?'#008aff':'#fa4137',player.boost>0)
+   }else runner(c,time,player.height,index)
+   c.restore()
   }
   let drawn=false
   for(let i=items.length-1;i>=0;i--){
@@ -111,7 +153,7 @@ export function renderer(canvas){
    oval(c,0,0,38,7,'#50231350')
    if(a.type==='coin'){
     const r=16+Math.abs(Math.cos(time*4+a.t))*8;c.drawImage(coin,-r,-61,2*r,48)
-   }else if(a.type==='wall'){
+   }else if(car){vehicle(c,a.l===0?'#ffab24':a.l<0?'#ab70eb':'#25ba91',false)}else if(a.type==='wall'){
     for(let n=0;n<2;n++){
      let b=-82*(n+1);rect(c,-47,b,94,83,'#773817');rect(c,-42,b+5,84,73,'#f5ad50');rect(c,-34,b+13,68,57,'#af5429')
      for(const d of [-1,1])poly(c,'#ec9239',-39*d,b+9,-25*d,b+9,39*d,b+73,25*d,b+73)

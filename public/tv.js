@@ -41,7 +41,7 @@ export function disableTV(){
  video.srcObject=null;dock.hidden=true;document.body.append(dock);mark(null)
  $('backHint').hidden=true;$('tv').setAttribute('aria-pressed','false')
 }
-function navigate(frame,playing,beep){
+function navigate(frame,playing,sfx){
  const {found,palms,now}=frame
  const poses=found.filter(p=>p.kind==='body')
  let action=poses.map(command).find(Boolean)||''
@@ -79,9 +79,9 @@ function navigate(frame,playing,beep){
   const next=list[(list.indexOf(focus)+(action==='Kiri'?-1:1)+list.length)%list.length]
   mark(next);begin=now+180
  }
- syncTV();beep(430,610)
+ syncTV();sfx('click')
 }
-export async function enableTV(fail,beep){
+export async function enableTV(fail,sfx){
  if(!dock.hidden)return
  const id=++session
  dock.hidden=false;$('gesture').textContent='Menyiapkan kamera…';$('tv').setAttribute('aria-pressed','true')
@@ -106,7 +106,7 @@ export async function enableTV(fail,beep){
      const frame=read(!playing,listener?.count||1,listener?.withHands)
      listener?.update(frame)
      syncTV()
-     if(playing===(!$('race').hidden&&!dialog.open))navigate(frame,playing,beep)
+     if(playing===(!$('race').hidden&&!dialog.open))navigate(frame,playing,sfx)
     }
     // Allow the browser to draw between inferences, even on slow phones.
     const spent=performance.now()-start

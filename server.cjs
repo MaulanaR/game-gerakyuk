@@ -1,5 +1,5 @@
 const http=require('http'),fs=require('fs'),path=require('path')
-const types={html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webp:'image/webp',woff2:'font/woff2'}
+const types={mp3:'audio/mpeg',html:'text/html',css:'text/css',js:'text/javascript',mjs:'text/javascript',wasm:'application/wasm',webp:'image/webp',woff2:'font/woff2'}
 http.createServer((req,res)=>{
  const name=req.url.split('?')[0].slice(1)||'index.html'
  if(!/^(wasm\/)?[\w-]+\.\w+$/.test(name)){res.writeHead(404);return res.end()}

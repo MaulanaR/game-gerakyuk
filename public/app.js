@@ -1,21 +1,13 @@
-import {sports,rules} from './sports.js'
-import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=3'
+import {quiz,quizRules} from './quiz.js'
+import {configure,settings,sfx,background} from './audio.js'
+import {sports,rules} from './sports.js?v=4'
+import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=4'
 import {icon} from './icons.js'
-import {camera} from './camera.js?v=3'
-import {race} from './race.js'
+import {camera} from './camera.js?v=4'
+import {race} from './race.js?v=4'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0
-let audio,sound=true,level=1,num=1,cam=true,tracker,game,paused=false,ready=false
-try{level=Math.max(1,Math.min(20,Number(localStorage.gerakLevel)||1));sound=localStorage.gerakSound!=='off'}catch{}
-function beep(a,b){
- if(!sound||!window.AudioContext)return
- audio??=new AudioContext()
- if(audio.state==='suspended')audio.resume()
- const o=audio.createOscillator(),v=audio.createGain(),t=audio.currentTime
- o.frequency.value=a;o.frequency.exponentialRampToValueAtTime(b,t+.12)
- v.gain.value=.065;v.gain.exponentialRampToValueAtTime(.0001,t+.16)
- o.connect(v).connect(audio.destination);o.start();o.stop(t+.17)
-}
+let level=1,num=1,cam=true,tracker,game,paused=false,ready=false
 $('tv').ariaLabel='Mode TV'
 let advance,autoTV=false
 function cancelAdvance(){
@@ -34,14 +26,38 @@ function turnOff(){if(tracker)home();disableTV();autoTV=false}
 $('off').onclick=turnOff
 $('tv').onclick=()=>{
  if(!$('dock').hidden)return turnOff()
- autoTV=false;enableTV(cameraError,beep)
+ autoTV=false;enableTV(cameraError,sfx)
 }
 function speaker(){
- $('sound').innerHTML=icon(sound?'sound':'mute')
- $('sound').ariaLabel=sound?'Matikan suara':'Nyalakan suara'
+ const {enabled,volume,nature}=settings()
+ $('sound').innerHTML=icon(enabled&&(volume||nature)?'sound':'mute')
+ $('sound').ariaLabel='Pengaturan suara'
+}
+function soundPanel(close){
+ const {volume,nature}=settings()
+ modal('Pengaturan suara',`
+ <p>Suara alam dan efek permainan tanpa musik.</p>
+ <label for="nature">Latar alam <output id="bgVal"></output></label>
+ <input type="range" min="0" max="100" id="nature" value="${nature}">
+ <label for="effects">Efek permainan <output id="fxVal"></output></label>
+ <input type="range" min="0" max="100" id="effects" value="${volume}">
+ <button id="mute" class="secondary"></button>
+ <button class="primary" id="done">Selesai</button>`,close)
+ function refresh(){
+  const {enabled,volume,nature}=settings()
+  $('mute').textContent=enabled?'Matikan semua suara':'Nyalakan suara'
+  $('bgVal').textContent=nature+'%';$('fxVal').textContent=volume+'%'
+  speaker()
+ }
+ $('effects').oninput=$('nature').oninput=()=>{configure(true,+$('effects').value,+$('nature').value);refresh()}
+ $('effects').onchange=()=>sfx('pop')
+ $('mute').onclick=()=>{configure(!settings().enabled);refresh()}
+ $('done').onclick=close
+ refresh()
 }
 speaker()
-$('sound').onclick=()=>{sound=!sound;speaker();beep(480,750);try{localStorage.gerakSound=sound?'on':'off'}catch{}}
+$('sound').onclick=()=>soundPanel(home)
+document.addEventListener('click',e=>{if(e.target.closest('button'))sfx('click')},true)
 if(!document.fullscreenEnabled)$('full').hidden=true
 $('full').onclick=()=>document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen()
 function modal(title,html,close=home){
@@ -50,7 +66,7 @@ function modal(title,html,close=home){
  dialog.oncancel=e=>{e.preventDefault();close()}
  if(!dialog.open)dialog.showModal();syncTV()
 }
-function stop(){cancelAdvance();game?.stop();game=null;tracker?.stop();tracker=null;paused=false;ready=false}
+function stop(){background("home");cancelAdvance();game?.stop();game=null;tracker?.stop();tracker=null;paused=false;ready=false}
 function home(){
  stop();dialog.close();$('race').hidden=true;syncTV()
  if(tvStream())mark($('cards').children[chosen])
@@ -61,13 +77,17 @@ $('help').onclick=()=>modal('Cara Main',`
 <p><b>Posisi pemain</b><br>Usahakan bahu dan pinggang terlihat. Untuk berdua, P1 mulai di kiri layar dan P2 di kanan. Boleh beda jarak. Sisakan ruang untuk bergerak dan jangan saling menutupi sepenuhnya.</p>
 <p>Geser badan untuk berpindah. Lompat kecil untuk melewati palang atau tali. Saat penanda hijau di badminton dan basket, angkat tangan sebentar lalu turunkan.</p>
 <p>Tanpa kamera, gunakan tombol layar atau A / W / D untuk P1 dan ← / ↑ / → untuk P2. Saat sendiri, kedua set tombol bisa dipakai.</p>
+<p><b>Balap Mobil</b><br>Geser badan untuk menyalip mobil lain. Angkat tangan sebentar untuk turbo. Waktu finis tercepat menang.</p>
+<p><b>Tebak Angka, Buah, dan Warna</b><br>Geser badan ke jawaban lalu angkat tangan sebentar. Hasil muncul setelah semua menjawab atau waktu habis.</p>
 <p><b>Capai target poin atau finis</b><br>Di badminton, lompat tali, dan basket, kumpulkan poin sebanyak mungkin. Lari-larian punya aturan sendiri.<br>Hindari tumpukan peti dan kumpulkan koin. Kamu punya tiga nyawa. Pemain yang finis menang, lalu jumlah koin menentukan hasil jika sama-sama finis.</p>
 <button class="primary" id="go">Kembali</button>`)||($('go').onclick=home)
 const games=[
  {name:'Lari-larian',kind:'race',key:'gerakLevel',tip:'Geser badan untuk pindah rel. Lompat melewati palang dan hindari peti.'},
  {name:'Badminton',kind:'badminton',tip:'Ikuti arah kok. Saat penanda masuk zona hijau, angkat tangan setinggi wajah untuk memukul. Turunkan sebelum pukulan berikutnya.'},
  {name:'Lompat Tali',kind:'rope',tip:'Lompat kecil setiap penanda masuk zona hijau agar tali lewat di bawah kaki.'},
- {name:'Basket Mania',kind:'basket',tip:'Geser badan ke arah ring, lalu angkat tangan setinggi wajah saat penanda masuk zona hijau. Turunkan sebelum lemparan berikutnya.'}
+ {name:'Basket Mania',kind:'basket',tip:'Geser badan ke arah ring, lalu angkat tangan setinggi wajah saat penanda masuk zona hijau. Turunkan sebelum lemparan berikutnya.'},
+ {name:'Balap Mobil',kind:'car',tip:'Geser badan untuk menyalip. Angkat tangan sebentar untuk turbo. Hindari tabrakan dan raih waktu tercepat.'},
+ ...['Angka','Buah','Warna'].map((title,i)=>({name:'Tebak '+title,kind:['number','fruit','color'][i],quiz:true,tip:'Geser badan ke pilihanmu lalu angkat tangan sebentar untuk menjawab.'}))
 ]
 function choose(i){
  chosen=i;level=1
@@ -77,7 +97,7 @@ function choose(i){
 }
 games.forEach(({name,kind},i)=>{
  const card=document.createElement('button');card.className='card'
- const style=i===1?'background-image:url(badminton.webp);background-size:cover':'background-position:center '+Math.max(0,i-1)*50+'%'
+ const style='background-image:url('+(i<4?'sport':'learn')+'.webp);background-position:center '+(i%4*100/3)+'%'
  card.innerHTML=`<div class="cover" style="${style}"></div><div class="info"><span class="round">${icon('play')}</span><h3>${name}</h3>1–2 Pemain • 20 Level</div>`
  card.onclick=()=>choose(i)
  $('cards').append(card)
@@ -99,11 +119,13 @@ function setup(){
  function refresh(){
   select('#num',num-1,i=>num=i+1);select('#control',cam?0:1,i=>cam=!i);select('.levels',level-1,i=>level=i+1)
   const how=cam?entry.tip:entry.tip.replace('angkat tangan setinggi wajah','tekan ↑ atau W').replace('Lompat kecil','Tekan ↑ atau W').replace('Geser badan','Gunakan kiri atau kanan').split(' Turunkan')[0]
-  $('tip').textContent=how+(chosen?' Target '+rules(entry.kind,level).goal+' poin.':'')
+  const target=entry.quiz?quizRules(level):['race','car'].includes(entry.kind)?null:rules(entry.kind,level)
+  const tip=!cam&&entry.quiz?'Pilih dengan ← → lalu tekan ↑, atau ketuk jawaban.':how.replace('Angkat tangan sebentar',cam?'Angkat tangan sebentar':'Tekan ↑ atau W')
+  $('tip').textContent=tip+(target?' Target '+target.goal+' poin.':'')
   $('hint').textContent=cam?'Kamera tetap aktif untuk navigasi menu hingga Mode TV dimatikan. Video diproses di perangkat ini.':num===1?'Gunakan ← ↑ →, A W D, atau tombol di layar.':'P1 pakai A W D, P2 pakai ← ↑ → atau tombol layar.'
   $('go').textContent=cam?'Siapkan Kamera':'Mulai Level '+level
  }
- refresh();$('go').onclick=()=>{beep(350,600);cam?prepare():start()}
+ refresh();$('go').onclick=()=>{cam?prepare():start()}
 }
 function prepare(){
  stop()
@@ -129,8 +151,8 @@ function prepare(){
    game.move(i,input.lane,true)
    if(input.jump)game.move(i,0)
   })
- },['badminton','basket'].includes(games[chosen].kind))
- if($('dock').hidden){autoTV=true;enableTV(cameraError,beep)}
+ },!['race','rope'].includes(games[chosen].kind))
+ if($('dock').hidden){autoTV=true;enableTV(cameraError,sfx)}
  const active=tracker
  $('go').onclick=()=>{
   calibrating=true;$('go').disabled=true;$('fallback').disabled=true
@@ -150,15 +172,22 @@ function start(){
  if(!cam&&autoTV){disableTV();autoTV=false}
  dialog.close();$('race').hidden=false;syncTV();$('stage').textContent='Level '+level
  $('race').classList.toggle('dualSport',!!chosen&&num===2)
- game=chosen?sports(games[chosen].kind,level,num,beep,results):race(level,num,beep,results)
+ const entry=games[chosen]
+ background(entry.kind)
+ const args=[level,num,sfx,results]
+ if(entry.quiz)game=quiz(entry.kind,...args)
+ else if(['race','car'].includes(entry.kind))game=race(...args,entry.kind==='car')
+ else game=sports(entry.kind,...args)
 }
 function results(players){
  game=null;paused=false
  const won=players.some(p=>p.lives),score=p=>p.coins+Number(p.lives>0)*1000
- let title=won?(chosen?'Target tercapai!':'Berhasil finis!'):'Coba lagi, yuk!'
- if(num===2&&(won||chosen)){const d=score(players[0])-score(players[1]);title=d?'P'+(d>0?1:2)+' menang!':'Seri!'}
+ background('home');sfx(won?'finish':'miss')
+ const car=games[chosen].kind==='car'
+ let title=won?(chosen&&!car?'Target tercapai!':'Berhasil finis!'):'Coba lagi, yuk!'
+ if(num===2&&(won||chosen)){const d=car&&players.every(p=>p.finishTime)?players[1].finishTime-players[0].finishTime:score(players[0])-score(players[1]);title=d?'P'+(d>0?1:2)+' menang!':'Seri!'}
  if(won)try{localStorage[games[chosen].key||games[chosen].kind]=Math.min(20,level+1)}catch{}
- modal(title,'<p>Level '+level+' / 20</p>'+players.map((p,i)=>'<p>P'+(i+1)+' • '+p.coins+(chosen?' / '+p.goal+' poin':' koin • '+p.lives+' nyawa')+'</p>').join('')+(won&&level<20?'<button class="primary" id="next">Level Berikutnya</button><small id="auto"></small>':'')+'<button class="secondary" id="again">Main Lagi</button><button class="secondary" id="change">Pilih Level</button>')
+ modal(title,'<p>Level '+level+' / 20</p>'+players.map((p,i)=>'<p>P'+(i+1)+' • '+p.coins+(car?' koin • '+(p.finishTime?p.finishTime.toFixed(2)+' detik':'Tidak finis'):chosen?' / '+p.goal+' poin':' koin • '+p.lives+' nyawa')+'</p>').join('')+(won&&level<20?'<button class="primary" id="next">Level Berikutnya</button><small id="auto"></small>':'')+'<button class="secondary" id="again">Main Lagi</button><button class="secondary" id="change">Pilih Level</button>')
  if($('next')){
   let left=5
   const message=()=>$('auto').textContent='Level '+(level+1)+' otomatis dalam '+left+' detik'
@@ -174,10 +203,13 @@ function results(players){
 }
 function pause(){
  if(!game||paused)return
- paused=true;game.pause()
- function resume(){paused=false;dialog.close();syncTV();game.resume()}
- modal('Jeda','<p>'+(cam?'Angkat tangan kiri untuk lanjut, atau tangan kanan untuk kembali ke koleksi game.':'Siap melanjutkan?')+'</p><button class="primary" id="resume">Lanjut Main</button><button class="secondary" id="change">Atur Ulang</button><button class="secondary" id="quit">Beranda</button>',resume)
- $('resume').onclick=resume;$('change').onclick=setup;$('quit').onclick=home
+ paused=true;game.pause();background('pause')
+ pauseMenu()
+}
+function pauseMenu(){
+ function resume(){background(games[chosen].kind);paused=false;dialog.close();syncTV();game.resume()}
+ modal('Jeda','<p>'+(cam?'Angkat tangan kiri untuk lanjut, atau tangan kanan untuk kembali ke koleksi game.':'Siap melanjutkan?')+'</p><button class="primary" id="resume">Lanjut Main</button><button class="secondary" id="change">Atur Ulang</button><button class="secondary" id="mix">Pengaturan suara</button><button class="secondary" id="quit">Beranda</button>',resume)
+ $('mix').onclick=()=>{background(games[chosen].kind);soundPanel(()=>{background('pause');pauseMenu()})};$('resume').onclick=resume;$('change').onclick=setup;$('quit').onclick=home
 }
 $('leave').onclick=home;$('pause').onclick=pause
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
