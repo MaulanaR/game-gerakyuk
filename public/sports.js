@@ -1,4 +1,4 @@
-import {court} from './court.js?v=4'
+import {court} from './court.js?v=9'
 
 export function rules(kind,level){
  const turns=10+Math.floor(level/3)

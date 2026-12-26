@@ -2,7 +2,7 @@ const tau=Math.PI*2
 const clamp=n=>Math.max(0,Math.min(1,n))
 export function court(canvas,kind,player){
  const c=canvas.getContext('2d',{alpha:false})
- const ratio=Math.min(1.35,1050/canvas.clientWidth,850/canvas.clientHeight)
+ const ratio=Math.min(canvas.closest('.light')?1:1.35,1050/canvas.clientWidth,850/canvas.clientHeight)
  const w=canvas.width=canvas.clientWidth*ratio,h=canvas.height=canvas.clientHeight*ratio
  const scale=Math.min(w/560,h/650),W=w/scale,H=h/scale
  const rope=kind==='rope',basket=kind==='basket',bad=kind==='badminton'

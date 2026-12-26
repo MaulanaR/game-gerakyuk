@@ -1,10 +1,10 @@
 import {quiz,quizRules} from './quiz.js?v=7'
 import {configure,settings,sfx,background} from './audio.js?v=8'
-import {sports,rules} from './sports.js?v=7'
-import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=8'
+import {sports,rules} from './sports.js?v=9'
+import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=9'
 import {icon} from './icons.js'
-import {camera} from './camera.js?v=8'
-import {race} from './race.js?v=8'
+import {camera} from './camera.js?v=9'
+import {race} from './race.js?v=9'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0,family=false,child=1
 const role=i=>family?(i===child?'Anak':'Orang tua'):'P'+(i+1)
@@ -144,11 +144,11 @@ function setup(){
 }
 function prepare(){
  stop()
- modal('Kalibrasi otomatis',`<p>${num===1?'Berdiri di tengah.':role(0)+' di kiri, '+role(1)+' di kanan.'} Usahakan bahu dan pinggang terlihat. Sisakan ruang untuk bergerak.</p>
+ modal('Kalibrasi otomatis',`<p>${num===1?'Berdiri di tengah.':role(0)+' di kiri, '+role(1)+' di kanan.'} Pastikan bahu dan pinggang terlihat.</p>
  <div id="preview"></div>
  <div class="meters">${Array.from({length:num},(_,i)=>'<div><b>'+role(i)+'</b> <span id="state'+i+'">Cari posisi</span><meter min="0" max="1" value="0" id="meter'+i+'"></meter></div>').join('')}</div><small id="status">Menyiapkan pelacakan tubuh…</small>
  <button id="go" class="primary" disabled>Kalibrasi Manual</button><button class="secondary" id="fallback">Pakai Tombol</button>`,setup)
- $('preview').append($('cam'));$('cam').hidden=false
+ $('preview').append($('cam'));$('cam').hidden=false;dialog.scrollTop=0
  $('fallback').onclick=()=>{cam=false;setup();if(autoTV)disableTV()}
  let calibrating=false,started=false
  tracker=camera(num,slots=>{
@@ -195,6 +195,7 @@ function start(){
  cancelAdvance()
  if(!cam&&autoTV){disableTV();autoTV=false}
  dialog.close();$('race').hidden=false;syncTV();$('stage').textContent='Level '+level
+ $('race').classList.toggle('light',cam&&(matchMedia('(pointer: coarse)').matches||navigator.hardwareConcurrency<=4))
  $('race').classList.toggle('dualSport',!!chosen&&num===2)
  const entry=games[chosen]
  background(entry.kind)

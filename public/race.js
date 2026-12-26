@@ -1,4 +1,4 @@
-import {renderer} from './draw.js?v=4'
+import {renderer} from './draw.js?v=9'
 export function course(level,car=false){
  const speed=8+level*.45,interval=2.35-level*.062,items=[]
  let seed=level*7231

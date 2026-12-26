@@ -110,3 +110,64 @@ dialog output{float:right;color:#215aec}
 @media(max-aspect-ratio:4/5){
  .dualSport .hud[data-role]::before{display:inline}
 }
+/* Keep the entire camera image and the pose overlay at the same aspect ratio. */
+dialog[open]:has(#preview){
+ width:min(96vw,1320px);max-width:98vw;max-height:96dvh;padding:clamp(14px,2vw,28px);
+ display:grid;grid-template-columns:minmax(0,1fr) clamp(300px,31%,400px);
+ grid-template-rows:auto auto;gap:12px clamp(18px,2vw,32px);align-items:center
+}
+dialog:has(#preview) #content{display:grid;grid-template-columns:inherit;column-gap:inherit;grid-template-rows:auto auto auto auto auto auto;grid-column:1/-1;row-gap:8px;align-self:end}
+dialog:has(#preview) #content>*{grid-column:2;margin:0;align-self:center}
+dialog:has(#preview) #content>p,dialog:has(#preview) #content>h2,dialog:has(#preview) .meters,dialog:has(#preview) #status{width:100%}
+dialog:has(#preview) #content #preview{grid-column:1;grid-row:1/7;align-self:center;min-width:0}
+#preview #cam{--height:70dvh;width:min(100%,calc(var(--height) * var(--aspect,1.33333)));margin:auto;aspect-ratio:var(--aspect,1.33333)}
+#preview #cam video{height:100%;max-height:none;object-fit:contain}
+dialog:has(#preview) h2{padding-right:35px;font-size:clamp(20px,2.3vw,32px)}
+dialog:has(#preview) #status{font-size:16px;min-height:2.8em}
+dialog:has(#preview) #dock{position:relative;inset:auto;margin:0;grid-column:1/-1;display:flex;align-items:center;justify-content:space-around;gap:10px;width:100%;padding:8px 12px;border-radius:14px;font-size:14px}
+dialog:has(#preview) #monitor{display:none}
+dialog:has(#preview) #gesture,dialog:has(#preview) .guide{margin:0}
+dialog:has(#preview) #hold{max-width:130px}
+dialog:has(#preview) #off{flex-shrink:0}
+dialog:has(#preview) #content .highlight{outline-width:3px;outline-offset:1px;box-shadow:none}
+@media(max-height:590px) and (orientation:landscape){
+ dialog[open]:has(#preview){padding:10px 14px;gap:6px 16px;grid-template-columns:minmax(0,1fr) clamp(235px,38%,335px);border-radius:18px}
+ dialog:has(#preview) #content{row-gap:6px;font-size:13px}
+ dialog:has(#preview) #close{top:5px;right:6px}
+ dialog:has(#preview) #status{font-size:13px}
+ dialog:has(#preview) #content button{padding:8px;font-size:15px}
+ dialog:has(#preview) .meters>div{padding:5px 8px}
+ dialog:has(#preview) .meters span{display:inline;font-size:12px}
+ dialog:has(#preview) #dock{padding:4px 9px;font-size:12px}
+ dialog:has(#preview) #off{padding:4px 7px;font-size:12px}
+ dialog:has(#preview) .guide{font-size:11px}
+ #preview #cam{--height:76dvh}
+}
+@media(orientation:portrait){
+ dialog[open]:has(#preview){width:min(97vw,800px);display:block;padding:14px}
+ dialog:has(#preview) #content{display:flex;flex-direction:column;gap:9px;font-size:14px}
+ dialog:has(#preview) #content #preview{width:100%}
+ #preview #cam{--height:50dvh}
+ dialog:has(#preview) #status{font-size:14px}
+ dialog:has(#preview) #content button{padding:10px;font-size:16px}
+ dialog:has(#preview) #dock{display:grid;grid-template-columns:1fr auto;gap:5px;margin-top:10px}
+ dialog:has(#preview) .guide{grid-column:1/-1}
+ dialog:has(#preview) #hold{grid-row:3;max-width:none}
+ dialog:has(#preview) #off{grid-column:2;grid-row:2/4}
+}
+@media(orientation:portrait) and (max-height:760px){
+ dialog[open]:has(#preview){padding:10px 14px}
+ dialog:has(#preview) #content{gap:6px;font-size:13px}
+ dialog:has(#preview) #content button{padding:7px}
+ dialog:has(#preview) #close{top:4px;right:6px}
+ dialog:has(#preview) .meters>div{padding:5px 8px}
+ dialog:has(#preview) .meters span{display:inline;font-size:12px}
+ dialog:has(#preview) #dock{padding:5px 7px}
+ #preview #cam{--height:min(46dvh,calc(96dvh - 330px))}
+}
+@media(orientation:landscape) and (max-height:350px){
+ dialog:has(#preview) #content{row-gap:4px}
+ dialog:has(#preview) .guide{display:none}
+ dialog:has(#preview) #content button{padding:5px}
+ dialog:has(#preview) #status{min-height:0}
+}

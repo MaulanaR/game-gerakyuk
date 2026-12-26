@@ -1,10 +1,15 @@
-import {openStream,sensor} from './sensor.js?v=8'
+import {openStream,sensor} from './sensor.js?v=9'
+import {pipeline} from './pipeline.js?v=9'
 import {command} from './body.js'
 const $=id=>document.getElementById(id)
 const dock=$('dock'),video=dock.querySelector('video'),dialog=document.querySelector('dialog')
-let stream,session=0,focus,previous='',begin=0,locked=false,clearSince=0,listener,timer
+let reader,stream,session=0,focus,previous='',begin=0,locked=false,clearSince=0,listener,timer
 export const tvStream=()=>stream
-export function subscribe(sub){listener=sub;return ()=>{if(listener===sub)listener=null}}
+export function subscribe(sub){
+ listener=sub
+ if(stream)sub.preview(stream)
+ return ()=>{if(listener===sub)listener=null}
+}
 export function gesture(hand){
  if(!hand)return ''
  const raised=[8,12,16,20].filter(k=>hand[k].y<hand[k-2].y&&hand[k].y<hand[0].y).length
@@ -37,7 +42,7 @@ export function syncTV(){
  if(!list.includes(focus))mark(list.find(b=>b.classList.contains('primary'))||list[0])
 }
 export function disableTV(){
- session++;clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null
+ session++;clearTimeout(timer);reader?.close();reader=null;delete document.body.dataset.tracking;stream?.getTracks().forEach(t=>t.stop());stream=null
  video.srcObject=null;dock.hidden=true;document.body.append(dock);mark(null)
  $('backHint').hidden=true;$('tv').setAttribute('aria-pressed','false')
 }
@@ -61,6 +66,7 @@ function navigate(frame,playing,sfx){
  }else clearSince=0
  const delay=playing?1700:action==='Kembali'?1100:action==='Pilih'?900:500
  const amount=action&&!locked?Math.max(0,(now-begin)/delay):0
+ if(playing&&!action&&$('backHint').hidden)return
  $('hold').value=amount
  $('gesture').textContent=locked?'Turunkan tangan':action?'Tahan • '+action:'Angkat atau rentangkan tangan'
  $('backHint').hidden=!playing||amount<.24
@@ -90,27 +96,32 @@ export async function enableTV(fail,sfx){
  try{
   const source=await openStream()
   if(id!==session){source.getTracks().forEach(t=>t.stop());return}
-  stream=source;video.srcObject=source;await video.play()
+  stream=source;video.srcObject=source;listener?.preview(source);await video.play()
   if(id!==session)return
-  const read=await sensor(video)
-  if(id!==session)return
+  const read=reader=pipeline(video,sensor)
   previous='';locked=false
-  function tick(){
+  let lastFrame=-1
+  async function tick(){
    if(id!==session)return
    try{
     if(!stream.active)throw Error('Kamera terputus')
     const playing=!$('race').hidden&&!dialog.open
     if(document.hidden||(playing&&!listener)){timer=setTimeout(tick,180);return}
     const start=performance.now()
-    if(video.readyState>=2){
-     const frame=read(!playing,listener?.count||1,listener?.withHands)
-     listener?.update(frame)
-     syncTV()
-     if(playing===(!$('race').hidden&&!dialog.open))navigate(frame,playing,sfx)
+    if(video.readyState>=2&&video.currentTime!==lastFrame){
+     lastFrame=video.currentTime
+     const current=listener
+     const frame=await read.next(!playing,current?.count||1,current?.withHands)
+     if(id!==session)return
+     if(performance.now()-start<1200&&current===listener&&!document.hidden&&playing===(!$('race').hidden&&!dialog.open)){
+      current?.update(frame)
+      if(!playing)syncTV()
+      if(playing===(!$('race').hidden&&!dialog.open))navigate(frame,playing,sfx)
+     }
     }
     // Allow the browser to draw between inferences, even on slow phones.
     const spent=performance.now()-start
-    timer=setTimeout(tick,Math.max(22,spent*.45,(playing?66:108)-spent))
+    timer=setTimeout(tick,Math.max(12,spent*(read.offThread ? .13 : .65),(playing?74:115)-spent))
    }catch(e){abort(e)}
   }
   tick()

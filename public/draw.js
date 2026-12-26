@@ -90,7 +90,7 @@ export function renderer(canvas,car=false){
  const c=canvas.getContext('2d',{alpha:false})
  let w,h,bg
  const resize=()=>{
-  const ratio=Math.min(1.35,1000/canvas.clientWidth,850/canvas.clientHeight)
+  const ratio=Math.min(canvas.closest('.light')?1:1.35,1000/canvas.clientWidth,850/canvas.clientHeight)
   w=canvas.width=Math.max(1,canvas.clientWidth*ratio);h=canvas.height=Math.max(1,canvas.clientHeight*ratio);bg=backdrop(w,h)
  }
  resize()

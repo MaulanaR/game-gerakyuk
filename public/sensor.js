@@ -9,21 +9,22 @@ async function load(){
   baseOptions:{modelAssetPath:'./wasm/pose.task'},runningMode:'VIDEO',numPoses:2,
   minPoseDetectionConfidence:.35,minPosePresenceConfidence:.36,minTrackingConfidence:.42
  }).catch(()=>null)
+ if(!pose&&typeof document==='undefined')throw Error('Worker pose unavailable')
  if(!pose)faces=await createFace()
  return {pose,createFace}
 }
-export const openStream=()=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})
+export const openStream=()=>navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:20,max:24}}})
 export async function sensor(video){
  const {pose,createFace}=await (engine??=load().catch(e=>{engine=null;throw e}))
- const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false})
+ const canvas=video?document.createElement('canvas'):new OffscreenCanvas(1,1),ctx=canvas.getContext('2d',{alpha:false})
  let missed=0,checked=0,retries=0
- return function read(menu,count,withHands){
-  const aspect=video.videoWidth/video.videoHeight
+ return function read(menu,count,withHands,source=video){
+  const aspect=video?video.videoWidth/video.videoHeight:source.width/source.height
   const width=Math.round(Math.min(448,400*aspect))
   if(canvas.width!==width||canvas.height!==Math.round(width/aspect)){
    canvas.width=width;canvas.height=Math.round(width/aspect)
   }
-  ctx.drawImage(video,0,0,canvas.width,canvas.height)
+  ctx.drawImage(source,0,0,canvas.width,canvas.height)
   const now=performance.now()
   // A static pair can repeatedly yield one detection. Change the sampling
   // alignment on occasional frames without running a second inference.
@@ -34,7 +35,7 @@ export async function sensor(video){
    if(shift)for(const joint of k)joint.x-=shift/width
    return torso(k,aspect)
   }).filter(Boolean)
-  if(shift)ctx.drawImage(video,0,0,canvas.width,canvas.height)
+  if(shift)ctx.drawImage(source,0,0,canvas.width,canvas.height)
   const found=[]
   for(const p of bodies){
    if(!found.some(a=>Math.abs(a.x-p.x)<.36*p.w&&Math.abs(a.y-p.y)<.3*p.h))found.push(p)
