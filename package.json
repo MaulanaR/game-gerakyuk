@@ -4,7 +4,7 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "node test/tracking.mjs && node test/probe.cjs && node test/levels.cjs && node test/sports.cjs && node test/tv.cjs && node test/advance.cjs && node test/badminton.cjs && node test/new-levels.cjs && node test/collection.cjs && node test/audio.cjs && node test/new-camera.cjs",
+    "test": "node test/tracking.mjs && node test/probe.cjs && node test/levels.cjs && node test/sports.cjs && node test/tv.cjs && node test/advance.cjs && node test/badminton.cjs && node test/new-levels.cjs && node test/collection.cjs && node test/audio.cjs && node test/new-camera.cjs && node test/family.cjs",
     "start": "node server.cjs"
   },
   "keywords": [],

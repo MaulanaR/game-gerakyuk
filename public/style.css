@@ -84,3 +84,29 @@ dialog output{float:right;color:#215aec}
 @container (max-height:425px){.quiz .question{gap:9px}.art{height:28cqh}.feedback{padding:4px 9px}}
 @container (max-width:500px){.quiz .question{width:93%;gap:16px}.answers button{border-radius:15px}.art{padding:9px 15px}.answers button.selected{outline-width:4px}}
 @media(max-height:430px){.quiz .question{gap:8px}.quiz .prompt{font-size:17px}.feedback{font-size:12px}}
+.modes #num{display:flex;gap:8px;flex:2.1;min-width:0}
+.modes button{padding-inline:3px}
+#roles{background:#eff9f7;border-radius:16px;padding:10px 12px;margin-top:10px}
+#roles label{margin:0;color:#11665b}
+#roles button{background:white}
+#roles .chosen{border-color:#008577;color:#006259}
+.meters{display:flex;gap:12px;margin-top:10px}
+.meters>div{flex:1;min-width:0;background:#edf5ff;border-radius:12px;padding:9px 12px}
+.meters span{color:#276255;font-size:14px}
+.meters meter{display:block;width:100%;height:16px}
+.hud[data-role]::before{content:attr(data-role) " · ";color:#ffe582}
+@media(max-width:620px){.hud[data-role]::before{display:block}.meters span{display:block}}
+@media(min-width:620px){
+ dialog:has(#roles:not([hidden])){width:min(550px,94vw)}
+}
+@media(max-height:780px){
+ dialog:has(#roles:not([hidden])){padding:14px 18px}
+ #roles:not([hidden]){margin-top:7px;padding:7px 10px}
+ #roles:not([hidden])~.levels{gap:5px}
+ #roles:not([hidden])~.levels button{padding:3px}
+ #roles:not([hidden])~#go{padding:10px;margin-top:8px}
+ #roles small,#roles~small{margin-top:6px}
+}
+@media(max-aspect-ratio:4/5){
+ .dualSport .hud[data-role]::before{display:inline}
+}

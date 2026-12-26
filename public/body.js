@@ -33,16 +33,16 @@ export function command(p){
  if(l&&l.x<x-1.15*w&&Math.abs(l.y-y)<.62*h)return 'Kiri'
  return ''
 }
-export function motion(ref,p,state={}){
+export function motion(ref,p,state={},child=false){
  const body=p.kind==='body'
  const dx=(p.x-ref.x)/ref.w
  const dy=ref.hips&&p.hips
   ?(.62*(ref.y-p.y)+.38*(ref.hips.y-p.hips.y))/ref.h
   :(ref.y-p.y)/ref.h
- const lift=body?.155:.29
+ const lift=body?(child?.115:.155):(child?.23:.29)
  const up=dy>lift||state.up&&dy>lift*.46
- const raised=[p.left,p.right].some(q=>q&&q.y<p.y-p.h*.17)
- const lane=Math.abs(dx)>(state.lane?.21:body?.34:.46)?Math.sign(dx):0
+ const raised=[p.left,p.right].some(q=>q&&q.y<p.y-p.h*(child?.09:.17))
+ const lane=Math.abs(dx)>(state.lane?(child?.17:.21):body?(child?.27:.34):(child?.37:.46))?Math.sign(dx):0
  return {lane,jump:!!up&&!state.up,up:!!up,raised}
 }
 function cost(track,p,now){
@@ -53,7 +53,7 @@ function cost(track,p,now){
  const dx=Math.abs(pos.x-p.x),dy=Math.abs(pos.y-p.y)
  return dx+dy*.45+Math.min(.5,Math.abs(Math.log(p.h/pos.h))*.18)
 }
-export function players(n){
+export function players(n,child=-1){
  const tracks=Array.from({length:n},()=>({seen:-Infinity}))
  function match(candidates,now){
   const out=tracks.map(()=>null)
@@ -88,7 +88,7 @@ export function players(n){
      // references; changing detector or reacquiring a player must not jump.
      const changed=t.last.kind!==p.kind||now-t.seen>800
      if(!t.refs[p.kind])t.refs[p.kind]={...p,x:t.base.x}
-     const s=motion(t.refs[p.kind],p,changed?{}:t.state)
+     const s=motion(t.refs[p.kind],p,changed?{}:t.state,i===child)
      if(changed)s.jump=false
      if(withHands&&s.raised){
       if(!changed&&now-(t.lastHand??-Infinity)>360)s.jump=true
@@ -97,15 +97,21 @@ export function players(n){
      t.state=s;input=s
     }
     if(!t.base){
-     t.history=(t.history||[]).filter(q=>now-q.now<480&&q.p.kind===p.kind)
+     // A moving player restarts only their own settling period.
+     const first=t.history?.[0]?.p
+     if(!first||first.kind!==p.kind||now-t.seen>650||
+        Math.abs(first.x-p.x)>.24*first.w||Math.abs(first.y-p.y)>.18*first.h||
+        Math.abs(p.h/first.h-1)>.28)t.history=[]
      t.history.push({p,now})
+     while(t.history.length>1&&now-t.history[1].now>2200)t.history.shift()
     }
     t.last=p;t.seen=now
    }else if(t.base){
     // A missing observation is never a fresh jump, even when the previous one was.
     input={lane:now-t.seen<800?t.state?.lane||0:0,jump:false}
    }
-   return {p,input,last:t.last,age:now-t.seen}
+   const stable=p&&!t.base&&t.history.length>=4?Math.min(1,(now-t.history[0].now)/1800):0
+   return {p,input,last:t.last,age:now-t.seen,stable}
   })
  }
  function calibrate(){
@@ -115,6 +121,9 @@ export function players(n){
     const samples=t.history.map(q=>q.p[key]).sort((a,b)=>a-b)
     t.base[key]=samples[Math.floor(samples.length/2)]
    }
+   const hips=t.history.map(q=>q.p.hips?.y).filter(Number.isFinite).sort((a,b)=>a-b)
+   if(hips.length)t.base.hips={y:hips[Math.floor(hips.length/2)]}
+   t.history=[]
    t.refs={[t.base.kind]:t.base};t.state={};t.lastHand=undefined
   }
  }

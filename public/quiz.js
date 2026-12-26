@@ -72,31 +72,32 @@ export function question(kind,level,n,seed=1){
  const index=rand(3);[choices[0],choices[index]]=[choices[index],answer]
  return {prompt,art,options:choices.map(option),index}
 }
-export function quiz(kind,level,num,sfx,finish){
+export function quiz(kind,level,num,sfx,finish,child=-1){
  const lanes=document.getElementById('lanes'),progress=document.querySelector('#race progress'),count=document.getElementById('count')
  lanes.replaceChildren()
- const {turns,goal,period}=quizRules(level)
+ const {turns,goal,period:basePeriod}=quizRules(level)
+ const period=basePeriod+(child>=0?3:0)
  const seed=Math.floor(Math.random()*1e6)
- let time=-3,last=performance.now(),round=0,frame,paused=false,done=false,show=false,q
+ let time=-3,last=performance.now(),round=0,frame,paused=false,done=false,show=false
  const players=Array.from({length:num},(_,i)=>{
   const el=document.createElement('div');el.className='pane quiz '+kind
   el.innerHTML='<div class="hud"></div><div class="question"><div class="prompt"></div><div class="art"></div><div class="answers"><button></button><button></button><button></button></div><div class="feedback"></div></div>'
   lanes.append(el)
-  const p={el,hud:el.firstChild,coins:0,lives:1,goal,lane:1,keys:[...el.querySelectorAll('button')],feedback:el.querySelector('.feedback')}
+  const p={el,hud:el.firstChild,coins:0,lives:1,goal:i===child?Math.ceil(goal*.65):goal,lane:1,keys:[...el.querySelectorAll('button')],feedback:el.querySelector('.feedback')}
   p.keys.forEach((b,k)=>b.onclick=()=>{if(!show&&!paused&&time>=0&&p.pick===null){p.lane=k;move(i,0)}})
   return p
  })
  function draw(p,i){
-  p.hud.textContent='P'+(i+1)+' • '+p.coins+'/'+goal+' poin • '+(round+1)+'/'+turns
+  p.hud.textContent='P'+(i+1)+' • '+p.coins+'/'+p.goal+' poin • '+(round+1)+'/'+turns
   p.keys.forEach((b,k)=>{
-   b.className=show&&k===q.index?'correct':show&&k===p.pick?'wrong':!show&&k===p.lane?'selected':''
+   b.className=show&&k===p.q.index?'correct':show&&k===p.pick?'wrong':!show&&k===p.lane?'selected':''
    b.disabled=show||p.pick!==null
   })
-  p.feedback.textContent=show?(p.pick===q.index?'Benar! +1':'Jawaban benar ditandai hijau'):p.pick!==null?'Jawaban terkunci':'Geser lalu angkat tangan, tekan ↑ atau ketuk jawaban'
+  p.feedback.textContent=show?(p.pick===p.q.index?'Benar! +1':'Jawaban benar ditandai hijau'):p.pick!==null?'Jawaban terkunci':'Geser lalu angkat tangan, tekan ↑ atau ketuk jawaban'
  }
  function next(){
-  q=question(kind,level,round,seed)
   players.forEach((p,i)=>{
+   const q=p.q=question(kind,i===child?Math.min(6,Math.ceil(level/3)):level,round,seed)
    p.pick=null;p.el.querySelector('.prompt').textContent=q.prompt
    p.el.querySelector('.art').innerHTML=q.art
    p.keys.forEach((b,k)=>b.innerHTML=q.options[k]);draw(p,i)
@@ -129,10 +130,10 @@ export function quiz(kind,level,num,sfx,finish){
   progress.value=show?0:Math.min(1,1-time/period)
   if(!show&&(time>=period||players.every(p=>p.pick!==null))){
    show=true;time=0
-   players.forEach((p,i)=>{if(p.pick===q.index)p.coins++;draw(p,i)})
-   sfx(players.some(p=>p.pick===q.index)?'pop':'miss')
+   players.forEach((p,i)=>{if(p.pick===p.q.index)p.coins++;draw(p,i)})
+   sfx(players.some(p=>p.pick===p.q.index)?'pop':'miss')
   }else if(show&&time>1.8){
-   if(++round>=turns){stop();players.forEach(p=>p.lives=Number(p.coins>=goal));finish(players);return}
+   if(++round>=turns){stop();players.forEach(p=>p.lives=Number(p.coins>=p.goal));finish(players);return}
    show=false;time=0;next()
   }
   frame=requestAnimationFrame(tick)

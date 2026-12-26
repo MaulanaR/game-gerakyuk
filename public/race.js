@@ -20,7 +20,7 @@ export function course(level,car=false){
  items.sort((a,b)=>a.t-b.t)
  return {speed,items,duration:4+rows*interval}
 }
-export function race(level,num,sfx,finish,car=false){
+export function race(level,num,sfx,finish,car=false,child=-1){
  const {items,speed,duration}=course(level,car)
  const lanes=document.querySelector('#lanes'),progress=document.querySelector('progress'),count=document.querySelector('#count')
  lanes.replaceChildren()
@@ -32,7 +32,8 @@ export function race(level,num,sfx,finish,car=false){
    const b=el.querySelectorAll('button')[1];b.textContent='Turbo';b.style.fontSize='16px';b.ariaLabel='Turbo'
   }
   lanes.append(el)
-  const p={view:renderer(el.firstChild,car),hud:el.children[1],items:items.map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:3,hit:0,boost:0,cool:0,clock:0,step:0}
+  let obstacle=0
+  const p={view:renderer(el.firstChild,car),hud:el.children[1],items:items.filter(a=>i!==child||a.type==='coin'||++obstacle%3!==0).map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:i===child?5:3,hit:0,boost:0,cool:0,clock:0,step:0}
   el.querySelectorAll('button').forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();move(i,k-1)})
   return p
  })
@@ -82,7 +83,7 @@ export function race(level,num,sfx,finish,car=false){
      a.checked=true
      if(Math.abs(a.l-p.x)>.5)continue
      if(a.type==='coin'){p.coins++;a.taken=true;sfx('pop')}
-     else if(!p.hit&&(a.type==='wall'||p.height<.39)){p.lives--;p.hit=1;sfx('fall')}
+     else if(!p.hit&&(a.type==='wall'||p.height<.39)){p.lives--;p.hit=i===child?1.65:1;sfx('fall')}
     }
    }
    let label='P'+(i+1)+'  '+(p.lives?'♥'.repeat(p.lives):'Selesai')+'  🪙 '+p.coins

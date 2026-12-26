@@ -23,6 +23,11 @@ Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` la
 
 Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume suara alam dan efek secara terpisah. Pengaturan disimpan di perangkat ini. Suara aktif setelah interaksi pertama sesuai kebijakan browser. Desiran angin dan kicauan burung dibuat dengan Sound. Setelah kicauan pertama, jeda antarkicauan diacak antara 20 dan 45 detik. Efek pendek dibuat di Web Audio dari derau yang disaring dan mengikuti aksi pemain. Tidak ada musik atau trek instrumen.
 
+## Mode Keluarga
+Pilih game, pilih Keluarga, lalu tentukan sisi anak sesuai tampilan di layar. P1 di kiri, P2 di kanan. Gunakan Kamera atau Tombol. Dengan kamera, berdiri tenang sekitar dua detik sampai kedua indikator penuh. Kamera mengukur posisi netral dan skala gerakan tiap pemain secara terpisah di perangkat. Jika perlu, pilih Kalibrasi Manual. Untuk mengulang kalibrasi, buka Jeda lalu Atur Ulang.
+
+Gerakan kecil anak lebih mudah terdeteksi. Anak mendapat lima nyawa dan lebih sedikit rintangan di kedua balapan, serta target lebih rendah dan toleransi waktu lebih besar di olahraga. Dalam kuis, soal anak dibatasi sampai tingkat enam dan waktu bersama ditambah tiga detik. Keluarga naik level bila salah satu pemain berhasil. Progres keluarga tersimpan terpisah dari mode biasa.
+
 ## Pengembangan
 Daftar permainan ada di public/app.js. Tampilan dan kontrol terpisah dari logika level (race.js, sports.js, quiz.js) dan gambar Canvas (draw.js, court.js). Setelah npm ci, jalankan server, lalu npm test dengan Chrome terpasang. Data uji berupa gambar sintetis di folder test, tidak ikut dihosting.
 

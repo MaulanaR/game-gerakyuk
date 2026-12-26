@@ -11,7 +11,7 @@ export function target(kind,level,n){
  if(kind==='rope')return 0
  return n===0?0:Math.floor((Math.sin(n*76+level*39)+1)*1.49)-1
 }
-export function sports(kind,level,num,sfx,finish){
+export function sports(kind,level,num,sfx,finish,child=-1){
  const {period,turns,goal,window:radius}=rules(kind,level)
  const lanes=document.getElementById('lanes'),count=document.getElementById('count'),progress=document.querySelector('#race progress')
  lanes.replaceChildren()
@@ -26,7 +26,7 @@ export function sports(kind,level,num,sfx,finish){
    if(b.dataset.d==='0'){b.style.fontSize='18px';b.style.width='auto';b.style.padding='0 16px'}
    b.onpointerdown=e=>{e.preventDefault();move(i,+b.dataset.d)}
   }
-  return {canvas:pane.firstChild,hud:pane.children[1],lane:0,x:0,coins:0,lives:1,goal,attempt:-1,hit:-1,action:-100,shot:0,trip:-100,stumble:-1,landed:true}
+  return {canvas:pane.firstChild,hud:pane.children[1],lane:0,x:0,coins:0,lives:1,goal:i===child?Math.ceil(goal*.65):goal,radius:i===child?radius+.075:radius,attempt:-1,hit:-1,action:-100,shot:0,trip:-100,stumble:-1,landed:true}
  })
  function resize(){players.forEach((p,i)=>p.view=court(p.canvas,kind,i))}
  resize()
@@ -42,7 +42,7 @@ export function sports(kind,level,num,sfx,finish){
   if(turn>=turns||p.attempt===turn||phase<.15||phase>.93||p.stumble===turn)return
   if(kind==='rope'&&time-p.trip<.54)return
   p.attempt=turn;p.action=time;p.shot=p.lane
-  if(p.lane===target(kind,level,turn)&&Math.abs(phase-.64)<=radius){
+  if(p.lane===target(kind,level,turn)&&Math.abs(phase-.64)<=p.radius){
    p.hit=turn;p.coins++;sfx(kind==='rope'?'jump':kind==='basket'?'basket':'racket')
   }else sfx(kind==='rope'?'jump':'miss')
  }
@@ -64,18 +64,18 @@ export function sports(kind,level,num,sfx,finish){
   if(kind==='rope'&&turn!==cue&&pos-turn>.71){cue=turn;sfx('rope')}
   players.forEach((p,i)=>{
    if(kind==='rope'){
-    if(pos-turn>=.83&&p.hit!==turn&&p.stumble!==turn){
+    if(pos-turn>=Math.max(.83,.65+p.radius)&&p.hit!==turn&&p.stumble!==turn){
      p.trip=time;p.stumble=turn;p.landed=false;sfx('move')
     }
     if(!p.landed&&time-p.trip>=.29){p.landed=true;sfx('fall')}
    }
    p.x+=Math.sign(p.lane-p.x)*Math.min(dt*7,Math.abs(p.lane-p.x))
-   const status='P'+(i+1)+'  •  '+p.coins+'/'+goal+' poin  •  '+(turn+1)+'/'+turns
+   const status='P'+(i+1)+'  •  '+p.coins+'/'+p.goal+' poin  •  '+(turn+1)+'/'+turns
    if(p.hud.textContent!==status)p.hud.textContent=status
-   p.view(p,turn,pos-turn,target(kind,level,turn),radius,label,time,period)
+   p.view(p,turn,pos-turn,target(kind,level,turn),p.radius,label,time,period)
   })
   if(time>=period*turns&&players.every(p=>time-p.trip>.64)){
-   stop();players.forEach(p=>p.lives=Number(p.coins>=goal));finish(players)
+   stop();players.forEach(p=>p.lives=Number(p.coins>=p.goal));finish(players)
   }else frame=requestAnimationFrame(tick)
  }
  frame=requestAnimationFrame(tick)

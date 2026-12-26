@@ -1,9 +1,9 @@
-import {players} from './body.js'
+import {players} from './body.js?v=7'
 import {swing} from './hands.js'
 import {subscribe,tvStream} from './tv.js?v=4'
-export function camera(count,update,withHands){
+export function camera(count,update,withHands,child=-1){
  const box=document.getElementById('cam'),video=box.querySelector('video'),canvas=box.querySelector('canvas'),ctx=canvas.getContext('2d')
- const tracking=players(count),lastUp=Array(count).fill(-Infinity)
+ const tracking=players(count,child),lastUp=Array(count).fill(-Infinity)
  let calibrated=false
  const unsubscribe=subscribe({count,withHands,update({found,palms,now}){
   if(video.srcObject!==tvStream()){video.srcObject=tvStream();video.play().catch(()=>{})}
