@@ -282,3 +282,19 @@ dialog{overscroll-behavior:contain}
  dialog[open]:has(#preview) .meters>div{padding:3px 5px}
  dialog[open]:has(#preview) #status{font-size:12px}
 }
+.timing{position:absolute;top:clamp(36px,8%,62px);left:50%;transform:translateX(-50%);width:min(68%,380px);pointer-events:none;text-align:center;color:white;font:700 clamp(14px,3vh,22px) Fredoka}
+.timing strong{display:inline-block;background:#142749;padding:4px 15px;border-radius:16px}
+.timing>div{position:relative;margin-top:6px;background:#172749;border-radius:10px;height:clamp(12px,2.2vh,18px);box-shadow:0 0 0 2px white}
+.timing b{position:absolute;inset-block:0;background:#25eb87;border-inline:3px solid #baff9b}
+.timing b:after{content:'';position:absolute;left:50%;top:0;height:100%;width:2px;background:#086348}
+.timing i{position:absolute;top:-5px;bottom:-5px;width:8px;transform:translateX(-50%);background:white;border:2px solid #102347;border-radius:6px}
+.timing[data-state=go] strong,.timing[data-state=hit] strong{background:#006540;color:#fff}
+.timing[data-state=go]>div{box-shadow:0 0 0 3px #ffed52}
+.timing[data-state=miss] strong{background:#ac253a}
+.pane:has(.timing[data-state=go]) .pad button[data-d="0"]{background:#38f28c;box-shadow:0 0 0 3px white}
+@media(max-height:540px),(max-aspect-ratio:4/5){
+ .timing{top:30px;font-size:13px;width:min(58%,300px)}
+ .timing strong{padding:2px 10px}
+ .timing>div{height:10px;margin-top:4px}
+ .dualSport .hud[data-role]::before{display:inline}
+}

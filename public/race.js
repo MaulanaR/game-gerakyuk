@@ -1,4 +1,4 @@
-import {renderer} from './valley.js?v=10'
+import {renderer} from './valley.js?v=12'
 export function course(level,car=false){
  const speed=8+level*.45,interval=2.35-level*.062,items=[]
  let seed=level*7231
@@ -32,8 +32,19 @@ export function race(level,num,sfx,finish,car=false,child=-1){
    const b=el.querySelectorAll('button')[1];b.textContent='Turbo';b.style.fontSize='16px';b.ariaLabel='Turbo'
   }
   lanes.append(el)
+  let cue
+  if(!car){
+   cue=document.createElement('div')
+   cue.className='timing'
+   cue.hidden=true
+   cue.innerHTML='<strong></strong><div><b></b><i></i></div>'
+   // Match the actual jump parabola and the 0.39 clearance threshold.
+   const half=.42*Math.sqrt(1-.39)
+   cue.querySelector('b').style.cssText='left:'+100*(1-(.42+half)/1.3)+'%;width:'+200*half/1.3+'%'
+   el.append(cue)
+  }
   let obstacle=0
-  const p={view:renderer(el.firstChild,car,duration,i),hud:el.children[1],items:items.filter(a=>i!==child||a.type==='coin'||++obstacle%3!==0).map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:i===child?5:3,hit:0,boost:0,cool:0,clock:0,step:0}
+  const p={cue,view:renderer(el.firstChild,car,duration,i),hud:el.children[1],items:items.filter(a=>i!==child||a.type==='coin'||++obstacle%3!==0).map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:i===child?5:3,hit:0,boost:0,cool:0,clock:0,step:0}
   el.querySelectorAll('button').forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();move(i,k-1)})
   return p
  })
@@ -89,6 +100,19 @@ export function race(level,num,sfx,finish,car=false,child=-1){
    let label='P'+(i+1)+'  '+(p.lives?'♥'.repeat(p.lives):'Selesai')+'  🪙 '+p.coins
    if(car)label+=' • '+(p.finishTime?p.finishTime.toFixed(1)+' dtk':p.cool>0?'Turbo '+Math.ceil(p.cool):'Turbo siap')
    if(p.hud.textContent!==label)p.hud.textContent=label
+   if(p.cue){
+    const bar=p.lives&&p.items.find(a=>!a.checked&&a.l===p.lane&&a.type==='bar'&&a.t-p.clock<=1.3)
+    p.cue.hidden=!bar
+    if(bar){
+     const left=bar.t-p.clock
+     const clear=4*(left/.84)*(1-left/.84)>=.39
+     const state=p.jump?'wait':clear?'go':left<.42?'miss':'wait'
+     if(p.cue.dataset.state!==state)p.cue.dataset.state=state
+     const text=p.jump?'Melompat':clear?'LOMPAT SEKARANG!':left<.42?'Terlambat':'Siap lompat'
+     if(p.cue.firstChild.textContent!==text)p.cue.firstChild.textContent=text
+     p.cue.querySelector('i').style.left=(1-left/1.3)*100+'%'
+    }
+   }
    p.view.paint(p,p.items,Math.max(p.clock,0),speed,i,now)
   })
   if(car)progress.value=Math.min(1,Math.max(...players.map(p=>p.clock))/duration)

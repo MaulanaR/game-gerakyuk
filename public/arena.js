@@ -1,0 +1,90 @@
+import {create,load} from './valley.js?v=12'
+import {court} from './court.js?v=12'
+
+let assets
+const pool=[]
+const clamp=x=>Math.max(0,Math.min(1,x))
+export function arena(canvas,kind,i){
+ const bad=kind==='badminton',mobile=matchMedia('(pointer:coarse)').matches||navigator.hardwareConcurrency<=4
+ let view,flat,done=false,last=-Infinity,scale=1,slow=0
+ function resize(){
+  if(!view){flat=court(canvas,kind,i);return}
+  last=-Infinity
+  const c=view.canvas,w=c.clientWidth||1,h=c.clientHeight||1
+  const ratio=scale*Math.min(mobile?1:1.3,Math.sqrt((mobile?360000:880000)/(w*h)))
+  c.width=Math.max(1,w*ratio);c.height=Math.max(1,h*ratio)
+ }
+ function fallback(){
+  if(done)return
+  if(view){
+   view.canvas.removeEventListener('webglcontextlost',fallback)
+   view.canvas.replaceWith(canvas)
+   pool[i]=view=null
+  }
+  resize()
+ }
+ function stop(){
+  done=true
+  view?.canvas.removeEventListener('webglcontextlost',fallback)
+ }
+ if(kind!=='rope'){
+  assets??=load('./arena.glb?v=12').catch(e=>{assets=null;throw e})
+  assets.then(data=>{
+   if(done)return
+   view=pool[i]??=create(data)
+   if(view.gl.isContextLost())return fallback()
+   canvas.replaceWith(view.canvas)
+   view.canvas.addEventListener('webglcontextlost',fallback)
+   flat=null;resize()
+  }).catch(fallback)
+ }
+ function paint(p,n,t,lane,radius,label,time,period){
+  if(!view)return flat(p,n,t,lane,radius,label,time,period)
+  const dt=time-last
+  if(dt<(mobile ? .031 : .014))return
+  if(dt>.05&&dt<=.101)slow++
+  else slow=Math.max(0,slow-1)
+  if(slow>=15){
+   slow=0
+   if(scale<.7){fallback();return}
+   scale*=.8;resize()
+  }
+  last=time
+  const {canvas:c,draw:d}=view
+  const f=Math.min(c.height*1.28,c.width*.95),height=4.82*c.height/f
+  view.start(f,height)
+  d(bad?'grass':'wood',0,0,-1)
+  for(let k=-5;k<=5;k++){
+   d('hill',k*7,-1,-23,7,10+3*Math.cos(k*4),5)
+   d('tree',k*4,0,-16,1.17+.28*Math.sin(k*5))
+  }
+  for(const s of [-1,1])for(let k=0;k<4;k++)d('tree',s*(6.7+k*.7),0,-3*k,.92+k*.16)
+  const x=p.x*2.7,a=lane*2.7,hit=p.hit===n,played=p.attempt===n
+  const u=clamp((time-p.action)/.55),pulse=Math.sin(Math.PI*u)
+  const y=.08+.42*pulse+.045*Math.abs(Math.sin(time*6))
+  const swing=played?Math.sin(Math.PI*Math.min(1,u*1.5)):0
+  if(bad)d('net',0,0,-4.3)
+  else d('hoop',a,0,-4)
+  d('target',a,.05,0,1+.06*Math.sin(time*11))
+  d('shadow',x,.07,0)
+  if(bad||lane!==p.lane)d('arrow',a,2.91+.09*Math.cos(time*8),-.75)
+  const name=bad?'panda':'bear'
+  d(i?'rose':bad?'jade':'sky',x,y,0)
+  d(name,x,y+Math.max(.12,(height-y-1)*.69/9),-.05,1,1,1,.12*(p.lane-p.x))
+  for(const s of [-1,1]){
+   d('shoe',x+s*.218,y,0,1,1,1,0,s*(p.lane-p.x)*.75)
+   d(bad?'paw':'arm',x+s*.47,y+.79+swing*.2,.15,1,1,1,0,.58-swing*.9)
+  }
+  if(bad){
+   d('racket',x+.765,y+1.04,.44,1,1,1,0,.33+swing*1.43)
+   const approach=clamp(t/.64)
+   const z=played?1-u*12:-10+11*approach
+   d('birdie',played?p.shot*2.7+.62-u*.62:a+.62*approach,
+    played?1.62+(hit?Math.sin(u*2.9)*1.93:-u*1.46):2.7-1.08*approach+Math.sin(approach*3.14),z,1,1,1,0,-.5)
+  }else if(played){
+   const dest=hit?a:a+1.14
+   d('ball',(p.shot*2.7+.58)*(1-u)+dest*u,1.05+1.24*u+2.15*Math.sin(u*Math.PI),.58-4.58*u,1,1,1,u*6)
+  }else d('ball',x+.68,.53+.48*Math.abs(Math.sin(time*6)),.49)
+ }
+ return {resize,stop,paint}
+}

@@ -74,6 +74,11 @@ function beam(c,x,y,z,X,Y,Z,r){
  loft(c,cross(x,y,z),cross(X,Y,Z))
 }
 const sides=[-1,1],white='fff8dd',dark='233045',black='182132',red='ff4134',gold='ffb41e',cyan='15cce8'
+const sports=process.argv.includes('--arena')
+if(sports){
+ const {arena}=await import('./build-arena.mjs')
+ arena({mesh,box,stone,beam,cone,plane,circle,face,sides,pi})
+}else{
 mesh('shadow',()=>face('363348',circle(0,0,0,1,12,.74)))
 mesh('coin',()=>{
  const rim=(r,z)=>circle(0,0,0,r,12).map(([x,_,y])=>[x,y,z])
@@ -299,10 +304,11 @@ mesh('finish',()=>{
  for(const s of sides)box(dark,4.47*s,2.6,0,.24,5.2,.24)
  for(let j=0;j<2;j++)for(let k=-8;k<=8;k++)box((j+k)%2?white:black,k*.54,4.6+j*.54,0,.54,.54,.18)
 })
+}
 gltf.buffers=[{byteLength:offset}]
 const json=Buffer.from(JSON.stringify(gltf)),meta=Buffer.alloc((json.length+3)&~3,32)
 json.copy(meta)
 const u32=(...values)=>Buffer.from(new Uint32Array(values).buffer)
 const glb=Buffer.concat([u32(0x46546c67,2,28+meta.length+offset,meta.length,0x4e4f534a),meta,u32(offset,0x004e4942),...parts])
-writeFileSync('public/valley.glb',glb)
+writeFileSync(sports?'public/arena.glb':'public/valley.glb',glb)
 console.log(gltf.meshes.length,'meshes,',glb.length,'bytes')

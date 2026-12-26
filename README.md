@@ -28,7 +28,12 @@ Pilih game, pilih Keluarga, lalu tentukan sisi anak sesuai tampilan di layar. P1
 
 Gerakan kecil anak lebih mudah terdeteksi. Anak mendapat lima nyawa dan lebih sedikit rintangan di kedua balapan, serta target lebih rendah dan toleransi waktu lebih besar di olahraga. Dalam kuis, soal anak dibatasi sampai tingkat enam dan waktu bersama ditambah tiga detik. Keluarga naik level bila salah satu pemain berhasil. Progres keluarga tersimpan terpisah dari mode biasa.
 
+## Penanda gerak
+Ikuti garis putih. Ketika masuk zona hijau, lakukan gerakan sesuai tulisan di atasnya. Di Badminton dan Basket Mania, geser dulu ke arah target lalu angkat tangan. Di Lompat Tali dan saat ada palang di rel Lari-larian, lompat kecil. Zona hijau olahraga mengikuti toleransi masing-masing pemain.
+
 ## Dunia 3D
+Badminton dan Basket Mania menggunakan panda dan beruang dari `public/arena.glb`. Buat ulang dengan `node build-world.mjs --arena`. Uji penanda dengan `node test/arena.cjs`. Untuk simulasi kamera pada kedua game, set `SPORT=2` atau `SPORT=4` saat menjalankan `node test/mobile-perf.cjs`.
+
 Lari-larian dan Balap Mobil memakai 37 model low-poly yang dibuat di `build-world.mjs`. Jalankan `node build-world.mjs` untuk membuat ulang `public/valley.glb`. Pembaca WebGL di `public/valley.js` khusus untuk tata letak data generator ini. Model diunduh ketika salah satu game dipilih dan dapat dipakai ulang oleh kedua pemain.
 
 Di layar sentuh atau perangkat dengan maksimal empat inti logis, target gambar 3D sekitar 30 fps dengan batas 380 ribu piksel per tampilan. Saat lambat, resolusi diturunkan bertahap. Apabila WebGL tidak tersedia, model gagal dimuat, atau kinerja tetap sangat lambat, game bisa berlanjut dengan Canvas 2D. Skor, level, kontrol kamera dan aturan keluarga memakai logika yang sama.

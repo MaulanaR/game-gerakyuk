@@ -1,11 +1,11 @@
 import {quiz,quizRules} from './quiz.js?v=7'
 import {configure,settings,sfx,background} from './audio.js?v=8'
-import {sports,rules} from './sports.js?v=9'
+import {sports,rules} from './sports.js?v=12'
 import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=9'
 import {icon} from './icons.js'
 import {camera} from './camera.js?v=9'
-import {kit} from './valley.js?v=10'
-import {race} from './race.js?v=10'
+import {kit} from './valley.js?v=12'
+import {race} from './race.js?v=12'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0,family=false,child=1
 const role=i=>family?(i===child?'Anak':'Orang tua'):'P'+(i+1)
@@ -86,9 +86,9 @@ $('help').onclick=()=>modal('Cara Main',`
 <p><b>Capai target poin atau finis</b><br>Di badminton, lompat tali, dan basket, kumpulkan poin sebanyak mungkin. Lari-larian punya aturan sendiri.<br>Hindari tumpukan peti dan kumpulkan koin. Kamu punya tiga nyawa. Pemain yang finis menang, lalu jumlah koin menentukan hasil jika sama-sama finis.</p>
 <button class="primary" id="go">Kembali</button>`)||($('go').onclick=home)
 const games=[
- {name:'Lari-larian',kind:'race',key:'gerakLevel',tip:'Geser badan untuk pindah rel. Lompat melewati palang dan hindari peti.'},
+ {name:'Lari-larian',kind:'race',key:'gerakLevel',tip:'Geser badan untuk pindah rel. Lompat saat garis masuk zona hijau. Hindari peti.'},
  {name:'Badminton',kind:'badminton',tip:'Ikuti arah kok. Saat penanda masuk zona hijau, angkat tangan setinggi wajah untuk memukul. Turunkan sebelum pukulan berikutnya.'},
- {name:'Lompat Tali',kind:'rope',tip:'Lompat kecil setiap penanda masuk zona hijau agar tali lewat di bawah kaki.'},
+ {name:'Lompat Tali',kind:'rope',tip:'Lompat kecil saat garis putih masuk zona hijau dan muncul LOMPAT SEKARANG!'},
  {name:'Basket Mania',kind:'basket',tip:'Geser badan ke arah ring, lalu angkat tangan setinggi wajah saat penanda masuk zona hijau. Turunkan sebelum lemparan berikutnya.'},
  {name:'Balap Mobil',kind:'car',tip:'Geser badan untuk menyalip. Angkat tangan sebentar untuk turbo. Hindari tabrakan dan raih waktu tercepat.'},
  ...['Angka','Buah','Warna'].map((title,i)=>({name:'Tebak '+title,kind:['number','fruit','color'][i],quiz:true,tip:'Geser badan ke pilihanmu lalu angkat tangan sebentar untuk menjawab.'}))

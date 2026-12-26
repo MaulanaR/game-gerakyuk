@@ -1,4 +1,4 @@
-import {court} from './court.js?v=9'
+import {arena} from './arena.js?v=12'
 
 export function rules(kind,level){
  const turns=10+Math.floor(level/3)
@@ -26,9 +26,16 @@ export function sports(kind,level,num,sfx,finish,child=-1){
    if(b.dataset.d==='0'){b.style.fontSize='18px';b.style.width='auto';b.style.padding='0 16px'}
    b.onpointerdown=e=>{e.preventDefault();move(i,+b.dataset.d)}
   }
-  return {canvas:pane.firstChild,hud:pane.children[1],lane:0,x:0,coins:0,lives:1,goal:i===child?Math.ceil(goal*.65):goal,radius:i===child?radius+.075:radius,attempt:-1,hit:-1,action:-100,shot:0,trip:-100,stumble:-1,landed:true}
+  const cue=document.createElement('div')
+  cue.className='timing'
+  cue.innerHTML='<strong></strong><div><b></b><i></i></div>'
+  pane.append(cue)
+  const range=i===child?radius+.075:radius
+  cue.querySelector('b').style.cssText='left:'+100*(.64-range)+'%;width:'+range*200+'%'
+  return {cue,marker:cue.querySelector('i'),canvas:pane.firstChild,hud:pane.children[1],lane:0,x:0,coins:0,lives:1,goal:i===child?Math.ceil(goal*.65):goal,radius:range,attempt:-1,hit:-1,action:-100,shot:0,trip:-100,stumble:-1,landed:true}
  })
- function resize(){players.forEach((p,i)=>p.view=court(p.canvas,kind,i))}
+ for(const [i,p] of players.entries())p.view=arena(p.canvas,kind,i)
+ function resize(){players.forEach(p=>p.view.resize())}
  resize()
  function move(i,d,absolute=false){
   const p=players[i]
@@ -41,7 +48,8 @@ export function sports(kind,level,num,sfx,finish,child=-1){
   const turn=Math.floor(time/period),phase=time/period-turn
   if(turn>=turns||p.attempt===turn||phase<.15||phase>.93||p.stumble===turn)return
   if(kind==='rope'&&time-p.trip<.54)return
-  p.attempt=turn;p.action=time;p.shot=p.lane
+  if(phase<.64-p.radius&&kind!=='rope'){p.early=time;return}
+  p.attempt=turn;p.action=time;p.shot=p.lane;p.shotPhase=phase
   if(p.lane===target(kind,level,turn)&&Math.abs(phase-.64)<=p.radius){
    p.hit=turn;p.coins++;sfx(kind==='rope'?'jump':kind==='basket'?'basket':'racket')
   }else sfx(kind==='rope'?'jump':'miss')
@@ -53,7 +61,7 @@ export function sports(kind,level,num,sfx,finish,child=-1){
   if(e.code==='Space'){e.preventDefault();move(0,0)}
  }
  addEventListener('keydown',key);addEventListener('resize',resize)
- function stop(){done=true;cancelAnimationFrame(frame);removeEventListener('keydown',key);removeEventListener('resize',resize)}
+ function stop(){done=true;players.forEach(p=>p.view.stop());cancelAnimationFrame(frame);removeEventListener('keydown',key);removeEventListener('resize',resize)}
  function tick(now){
   if(paused||done)return
   const dt=Math.max(0,Math.min(.1,(now-last)/1000));last=now;time+=dt
@@ -72,7 +80,18 @@ export function sports(kind,level,num,sfx,finish,child=-1){
    p.x+=Math.sign(p.lane-p.x)*Math.min(dt*7,Math.abs(p.lane-p.x))
    const status='P'+(i+1)+'  •  '+p.coins+'/'+p.goal+' poin  •  '+(turn+1)+'/'+turns
    if(p.hud.textContent!==status)p.hud.textContent=status
-   p.view(p,turn,pos-turn,target(kind,level,turn),p.radius,label,time,period)
+   const lane=target(kind,level,turn),phase=pos-turn
+   const open=Math.abs(phase-.64)<=p.radius,aligned=p.lane===lane
+   const direction=['← Kiri','Tengah','Kanan →'][lane+1]
+   const message=p.hit===turn?'+1 Hebat!':p.stumble===turn?'Tersandung!':
+    p.attempt===turn?(p.shot!==lane?'Salah arah':p.shotPhase<.64?'Terlalu cepat':'Terlambat'):
+    phase>.64+p.radius?'Terlambat':!aligned?direction:open?label.toUpperCase()+' SEKARANG!':
+    time-p.early<.25?'Tunggu hijau':kind==='rope'?'Siap lompat':'Siap · '+direction
+   const state=p.hit===turn?'hit':p.attempt===turn||phase>.64+p.radius?'miss':open&&aligned?'go':'wait'
+   if(p.cue.dataset.state!==state)p.cue.dataset.state=state
+   if(p.cue.firstChild.textContent!==message)p.cue.firstChild.textContent=message
+   p.marker.style.left=phase*100+'%'
+   p.view.paint(p,turn,phase,lane,p.radius,label,time,period)
   })
   if(time>=period*turns&&players.every(p=>time-p.trip>.64)){
    stop();players.forEach(p=>p.lives=Number(p.coins>=p.goal));finish(players)

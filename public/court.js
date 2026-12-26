@@ -101,14 +101,8 @@ export function court(canvas,kind,player){
   c.drawImage(bg,-W/2,-top,W,H)
   const x=p.x*157,tx=lane*157,played=p.attempt===n,ok=p.hit===n,elapsed=time-p.action
   const pulse=Math.sin(Math.PI*clamp(elapsed/.57))
-  const green=Math.abs(t-.64)<=radius,aligned=lane===p.lane
   const age=time-p.trip
   const falling=rope&&age<.65
-  const msg=falling?'Tersandung!':played?(ok?'+1  Hebat!':p.shot!==lane?'Salah arah':'Coba lagi!'):t>.64+radius?'Terlambat':green&&aligned?label+'!':rope?'Siap lompat':lane===0?'Tengah':lane<0?'←  Kiri':'Kanan  →'
-  const color=played?(ok?'#097951':'#b3284b'):green&&aligned?'#097951':ink
-  box(-127,74,254,49,color);text(msg,0,106,26,white)
-  box(-125,132,250,14,ink);box(-125+250*(.64-radius),132,500*radius,14,'#62f792')
-  oval(-125+t*250,139,9,12,white)
   if(!rope)for(let d=-1;d<=1;d++){
    oval(d*157,532,62,15,d===lane?'#ffdf38':'#ffffff44')
    if(d===lane)oval(d*157,532,52,10,ground)

@@ -2,8 +2,8 @@ import {renderer as flat} from './draw.js?v=9'
 
 // Small reader for the interleaved, indexed GLB produced by build-world.mjs.
 let data
-async function load(){
- const response=await fetch('./valley.glb?v=10')
+export async function load(url='./valley.glb?v=10'){
+ const response=await fetch(url)
  if(!response.ok)throw Error('GLB unavailable')
  const file=await response.arrayBuffer(),dv=new DataView(file)
  if(dv.getUint32(0,true)!==0x46546c67)throw Error('Invalid GLB')
@@ -76,7 +76,7 @@ function upload(gl,target,bytes){
  gl.bindBuffer(target,buffer);gl.bufferData(target,bytes,gl.STATIC_DRAW)
  return buffer
 }
-function create({meshes,bytes}){
+export function create({meshes,bytes}){
  const canvas=document.createElement('canvas')
  const gl=canvas.getContext('webgl',{antialias:false,alpha:false,depth:true,stencil:false,powerPreference:'low-power'})
  if(!gl)throw Error('No WebGL')
@@ -87,7 +87,11 @@ function create({meshes,bytes}){
  upload(gl,gl.ELEMENT_ARRAY_BUFFER,bytes)
  gl.enableVertexAttribArray(0)
  canvas.dataset.world='glb'
- const result={canvas,gl}
+ const result={canvas,gl,draw,start(f,h){
+  skybox(canvas.width,canvas.height)
+  gl.uniform4f(model.view,2*f/canvas.width,2*f/canvas.height,9,h)
+  gl.uniform1f(model.flash,0)
+ }}
  let follow=0,previous
  function draw(name,x,y,z,w=1,h=w,d=w,yaw=0,pitch=0){
   const m=meshes[name]
