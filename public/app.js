@@ -1,7 +1,7 @@
 import {sports,rules} from './sports.js'
-import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=2'
+import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=3'
 import {icon} from './icons.js'
-import {camera} from './camera.js?v=2'
+import {camera} from './camera.js?v=3'
 import {race} from './race.js'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0
@@ -17,9 +17,25 @@ function beep(a,b){
  o.connect(v).connect(audio.destination);o.start();o.stop(t+.17)
 }
 $('tv').ariaLabel='Mode TV'
-$('tv').onclick=()=>enableTV(()=>{
- if(!game)modal('Mode TV', '<p>Kamera belum tersedia. Izinkan akses kamera di browser dan coba lagi melalui localhost atau HTTPS.</p>')
-},beep)
+let advance,autoTV=false
+function cancelAdvance(){
+ clearInterval(advance);advance=null
+ if($('auto'))$('auto').textContent='Lanjut otomatis dibatalkan'
+}
+document.addEventListener('menu-navigation',cancelAdvance)
+dialog.addEventListener('pointerdown',cancelAdvance)
+dialog.addEventListener('keydown',cancelAdvance)
+function cameraError(e){
+ console.warn(e);stop();$('race').hidden=true
+ modal('Kamera belum siap','<p>Periksa izin kamera atau tutup aplikasi lain yang sedang memakainya.</p><button class="primary" id="retry">Coba Lagi</button><button class="secondary" id="keys">Pakai Tombol</button>')
+ $('retry').onclick=prepare;$('keys').onclick=()=>{cam=false;setup()}
+}
+function turnOff(){if(tracker)home();disableTV();autoTV=false}
+$('off').onclick=turnOff
+$('tv').onclick=()=>{
+ if(!$('dock').hidden)return turnOff()
+ autoTV=false;enableTV(cameraError,beep)
+}
 function speaker(){
  $('sound').innerHTML=icon(sound?'sound':'mute')
  $('sound').ariaLabel=sound?'Matikan suara':'Nyalakan suara'
@@ -34,13 +50,18 @@ function modal(title,html,close=home){
  dialog.oncancel=e=>{e.preventDefault();close()}
  if(!dialog.open)dialog.showModal();syncTV()
 }
-function stop(){game?.stop();game=null;tracker?.stop();tracker=null;paused=false;ready=false}
-function home(){stop();dialog.close();$('race').hidden=true;syncTV()}
+function stop(){cancelAdvance();game?.stop();game=null;tracker?.stop();tracker=null;paused=false;ready=false}
+function home(){
+ stop();dialog.close();$('race').hidden=true;syncTV()
+ if(tvStream())mark($('cards').children[chosen])
+}
 $('help').onclick=()=>modal('Cara Main',`
-<p><b>Mode TV</b><br>Angkat telapak terbuka di kiri atau kanan untuk berpindah. Tahan di tengah selama satu detik untuk memilih, lalu turunkan. Tundukkan badan satu detik untuk jeda saat bermain dengan kamera.</p><p><b>1. Pilih pemain dan level</b><br>Untuk berdua, P1 di kiri dan P2 di kanan. Sisakan ruang untuk bergerak dengan aman.</p>
-<p><b>2. Kontrol kamera</b><br>Hadap kamera, lalu miringkan badan ke kiri atau kanan. Tegak untuk kembali ke tengah. Lompat kecil untuk melewati palang atau tali. Untuk badminton dan basket, angkat tangan setinggi wajah saat penanda berada di zona hijau. Turunkan tangan sebelum giliran berikutnya.</p>
+<p><b>Menu kamera</b><br>Rentangkan tangan ke kiri atau kanan untuk berpindah. Angkat tangan kiri untuk memilih, tangan kanan untuk kembali. Tahan sekitar satu detik lalu turunkan.</p>
+<p><b>Saat bermain</b><br>Tahan tangan kanan tinggi selama dua detik untuk jeda. Turunkan lalu angkat lagi untuk memilih game lain. Kalau level berhasil, level berikutnya dimulai otomatis setelah lima detik.</p>
+<p><b>Posisi pemain</b><br>Usahakan bahu dan pinggang terlihat. Untuk berdua, P1 mulai di kiri layar dan P2 di kanan. Boleh beda jarak. Sisakan ruang untuk bergerak dan jangan saling menutupi sepenuhnya.</p>
+<p>Geser badan untuk berpindah. Lompat kecil untuk melewati palang atau tali. Saat penanda hijau di badminton dan basket, angkat tangan sebentar lalu turunkan.</p>
 <p>Tanpa kamera, gunakan tombol layar atau A / W / D untuk P1 dan ← / ↑ / → untuk P2. Saat sendiri, kedua set tombol bisa dipakai.</p>
-<p><b>3. Capai target poin atau finis</b><br>Di badminton, lompat tali, dan basket, kumpulkan poin sebanyak mungkin. Lari-larian punya aturan sendiri.<br>Hindari tumpukan peti dan kumpulkan koin. Kamu punya tiga nyawa. Pemain yang finis menang, lalu jumlah koin menentukan hasil jika sama-sama finis.</p>
+<p><b>Capai target poin atau finis</b><br>Di badminton, lompat tali, dan basket, kumpulkan poin sebanyak mungkin. Lari-larian punya aturan sendiri.<br>Hindari tumpukan peti dan kumpulkan koin. Kamu punya tiga nyawa. Pemain yang finis menang, lalu jumlah koin menentukan hasil jika sama-sama finis.</p>
 <button class="primary" id="go">Kembali</button>`)||($('go').onclick=home)
 const games=[
  {name:'Lari-larian',kind:'race',key:'gerakLevel',tip:'Geser badan untuk pindah rel. Lompat melewati palang dan hindari peti.'},
@@ -79,79 +100,86 @@ function setup(){
   select('#num',num-1,i=>num=i+1);select('#control',cam?0:1,i=>cam=!i);select('.levels',level-1,i=>level=i+1)
   const how=cam?entry.tip:entry.tip.replace('angkat tangan setinggi wajah','tekan ↑ atau W').replace('Lompat kecil','Tekan ↑ atau W').replace('Geser badan','Gunakan kiri atau kanan').split(' Turunkan')[0]
   $('tip').textContent=how+(chosen?' Target '+rules(entry.kind,level).goal+' poin.':'')
-  $('hint').textContent=cam?'Kamera diproses di perangkat ini. Video tidak direkam atau dikirim.':num===1?'Gunakan ← ↑ →, A W D, atau tombol di layar.':'P1 pakai A W D, P2 pakai ← ↑ → atau tombol layar.'
+  $('hint').textContent=cam?'Kamera tetap aktif untuk navigasi menu hingga Mode TV dimatikan. Video diproses di perangkat ini.':num===1?'Gunakan ← ↑ →, A W D, atau tombol di layar.':'P1 pakai A W D, P2 pakai ← ↑ → atau tombol layar.'
   $('go').textContent=cam?'Siapkan Kamera':'Mulai Level '+level
  }
  refresh();$('go').onclick=()=>{beep(350,600);cam?prepare():start()}
 }
 function prepare(){
  stop()
- modal('Siapkan Kamera',`<p>${num===1?'Berdiri di tengah.':'P1 di kiri, P2 di kanan.'} Hadap kamera dan sisakan ruang di atas kepala untuk melompat.</p>
- <div id="preview"></div><small id="status">Menunggu izin kamera…</small>
+ modal('Siapkan Kamera',`<p>${num===1?'Berdiri di tengah.':'P1 mulai di kiri, P2 di kanan. Boleh berbeda jarak.'} Usahakan bahu dan pinggang terlihat. Sisakan ruang untuk bergerak.</p>
+ <div id="preview"></div><small id="status">Menyiapkan pelacakan tubuh…</small>
  <button id="go" class="primary" disabled>Kalibrasi & Mulai</button><button class="secondary" id="fallback">Pakai Tombol</button>`,setup)
  $('preview').append($('cam'));$('cam').hidden=false
- $('fallback').onclick=()=>{cam=false;setup()}
- let positions,duckSince=0,calibrating=false
- tracker=camera(num,(faces,states,lost)=>{
-  ready=faces.every(Boolean)
-  if(!game){
-   positions=faces;if(calibrating)return
+ $('fallback').onclick=()=>{cam=false;setup();if(autoTV)disableTV()}
+ let calibrating=false,started=false
+ tracker=camera(num,slots=>{
+  if(!started){
+   ready=slots.every(s=>s.last&&s.age<1200)
+   if(calibrating)return
    const justReady=ready&&$('go').disabled
    $('go').disabled=!ready
    if(justReady)mark($('go'))
-   $('status').textContent=ready?'Siap! Berdiri tegak sesudah memilih mulai.':'Pastikan wajah terlihat jelas di setiap bagian kamera.'
-  }else{
-   if(states.some(s=>s?.duck))duckSince||=performance.now()
-   else duckSince=0
-   if((lost>1800||duckSince&&performance.now()-duckSince>1000)&&!paused)pause()
-   if(paused){if(ready&&$('resume').disabled){$('resume').disabled=false;mark($('resume'))}else $('resume').disabled=!ready;$('lost').textContent=ready?'Posisi terdeteksi.':'Kembali ke posisi semula agar wajah terlihat.';return}
-   states.forEach((s,i)=>{if(s){game.move(i,s.lane,true);if(s.jump)game.move(i,0)}})
+   $('status').textContent=ready?'Siap! Berdiri tegak dan turunkan tangan setelah memilih mulai.':'Posisikan tubuh agar '+(num===2?'kedua pemain terlihat.':'bahu terlihat.')
+   return
   }
- },e=>{
-  console.warn(e)
-  stop();$('race').hidden=true
-  modal('Kamera belum siap','<p>Periksa izin kamera, tutup aplikasi lain yang memakai kamera, lalu coba lagi lewat localhost atau HTTPS.</p><button class="primary" id="retry">Coba Lagi</button><button class="secondary" id="keys">Pakai Tombol</button>',setup)
-  $('retry').onclick=prepare;$('keys').onclick=()=>{cam=false;setup()}
- },tvStream(),['badminton','basket'].includes(games[chosen].kind))
+  if(!game||paused)return
+  slots.forEach(({input},i)=>{
+   if(!input)return
+   game.move(i,input.lane,true)
+   if(input.jump)game.move(i,0)
+  })
+ },['badminton','basket'].includes(games[chosen].kind))
+ if($('dock').hidden){autoTV=true;enableTV(cameraError,beep)}
  const active=tracker
  $('go').onclick=()=>{
   calibrating=true;$('go').disabled=true;$('fallback').disabled=true
-  let until=performance.now()+2100
+  const until=performance.now()+2150
   function wait(){
-   if(!tracker||tracker!==active)return
-   if(!ready)until=performance.now()+2100
+   if(tracker!==active)return
    const left=Math.ceil((until-performance.now())/1000)
-   $('status').textContent=ready?'Berdiri tegak dan diam… '+left:'Pastikan wajah terlihat.'
-   if(left>0){setTimeout(wait,120);return}
-   tracker.calibrate(positions);$('race').append($('cam'));start()
+   $('status').textContent=ready?'Berdiri tegak dan diam… '+left:'Kembali ke posisi awal untuk kalibrasi.'
+   if(left>0||!ready){setTimeout(wait,120);return}
+   tracker.calibrate();started=true;$('race').append($('cam'));start()
   }
   wait()
  }
 }
 function start(){
+ cancelAdvance()
+ if(!cam&&autoTV){disableTV();autoTV=false}
  dialog.close();$('race').hidden=false;syncTV();$('stage').textContent='Level '+level
  $('race').classList.toggle('dualSport',!!chosen&&num===2)
  game=chosen?sports(games[chosen].kind,level,num,beep,results):race(level,num,beep,results)
 }
 function results(players){
- stop()
+ game=null;paused=false
  const won=players.some(p=>p.lives),score=p=>p.coins+Number(p.lives>0)*1000
  let title=won?(chosen?'Target tercapai!':'Berhasil finis!'):'Coba lagi, yuk!'
  if(num===2&&(won||chosen)){const d=score(players[0])-score(players[1]);title=d?'P'+(d>0?1:2)+' menang!':'Seri!'}
  if(won)try{localStorage[games[chosen].key||games[chosen].kind]=Math.min(20,level+1)}catch{}
- modal(title,'<p>Level '+level+' / 20</p>'+players.map((p,i)=>'<p>P'+(i+1)+' • '+p.coins+(chosen?' / '+p.goal+' poin':' koin • '+p.lives+' nyawa')+'</p>').join('')+(won&&level<20?'<button class="primary" id="next">Level Berikutnya</button>':'')+'<button class="secondary" id="again">Main Lagi</button><button class="secondary" id="change">Pilih Level</button>')
- const replay=()=>cam?prepare():start()
- if($('next'))$('next').onclick=()=>{level++;replay()}
- $('again').onclick=replay;$('change').onclick=setup
+ modal(title,'<p>Level '+level+' / 20</p>'+players.map((p,i)=>'<p>P'+(i+1)+' • '+p.coins+(chosen?' / '+p.goal+' poin':' koin • '+p.lives+' nyawa')+'</p>').join('')+(won&&level<20?'<button class="primary" id="next">Level Berikutnya</button><small id="auto"></small>':'')+'<button class="secondary" id="again">Main Lagi</button><button class="secondary" id="change">Pilih Level</button>')
+ if($('next')){
+  let left=5
+  const message=()=>$('auto').textContent='Level '+(level+1)+' otomatis dalam '+left+' detik'
+  $('next').onclick=()=>{level++;start()}
+  message()
+  advance=setInterval(()=>{
+   if(document.hidden)return
+   if(--left<=0)$('next').click()
+   else message()
+  },1000)
+ }
+ $('again').onclick=start;$('change').onclick=setup
 }
 function pause(){
  if(!game||paused)return
  paused=true;game.pause()
- function resume(){if(cam&&!ready)return;paused=false;dialog.close();syncTV();game.resume()}
- modal('Jeda','<p id="lost"></p><button class="primary" id="resume">Lanjut Main</button><button class="secondary" id="change">Atur Ulang</button><button class="secondary" id="quit">Beranda</button>',resume)
+ function resume(){paused=false;dialog.close();syncTV();game.resume()}
+ modal('Jeda','<p>'+(cam?'Angkat tangan kiri untuk lanjut, atau tangan kanan untuk kembali ke koleksi game.':'Siap melanjutkan?')+'</p><button class="primary" id="resume">Lanjut Main</button><button class="secondary" id="change">Atur Ulang</button><button class="secondary" id="quit">Beranda</button>',resume)
  $('resume').onclick=resume;$('change').onclick=setup;$('quit').onclick=home
 }
-$('leave').onclick=pause;$('pause').onclick=pause
+$('leave').onclick=home;$('pause').onclick=pause
 document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
 window.addEventListener('keydown',e=>{if(e.key==='Escape'&&!dialog.open&&game){e.preventDefault();pause()}})
 window.addEventListener('pagehide',()=>{disableTV();home()})

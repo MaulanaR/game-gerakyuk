@@ -1,8 +1,10 @@
-import {loadHands} from './hands.js'
+import {openStream,sensor} from './sensor.js'
+import {command} from './body.js'
 const $=id=>document.getElementById(id)
 const dock=$('dock'),video=dock.querySelector('video'),dialog=document.querySelector('dialog')
-let stream,detector,session=0,focus,previous,begin,locked=false,clearSince=0
+let stream,session=0,focus,previous='',begin=0,locked=false,clearSince=0,listener,timer
 export const tvStream=()=>stream
+export function subscribe(sub){listener=sub;return ()=>{if(listener===sub)listener=null}}
 export function gesture(hand){
  if(!hand)return ''
  const raised=[8,12,16,20].filter(k=>hand[k].y<hand[k-2].y&&hand[k].y<hand[0].y).length
@@ -11,7 +13,7 @@ export function gesture(hand){
  return x<.33?'Kiri':x>.67?'Kanan':'Pilih'
 }
 function targets(){
- const list=dialog.open?[...$('content').querySelectorAll('button'),$('close')]:[$('play'),$('help'),$('sound'),...document.querySelectorAll('button.card'),$('off')]
+ const list=dialog.open?[...$('content').querySelectorAll('button'),$('close')]:[...document.querySelectorAll('button.card'),$('help'),$('sound'),$('off')]
  return list.filter(b=>b.offsetWidth&&!b.disabled)
 }
 export function mark(el){
@@ -19,11 +21,14 @@ export function mark(el){
  focus?.classList.remove('highlight');focus=el
  if(!el)return
  el.classList.add('highlight')
- el.scrollIntoView({block:'nearest'})
+ el.scrollIntoView({block:el.classList.contains('card')?'center':'nearest'})
 }
 export function syncTV(){
  if(dock.hidden)return
  const playing=!$('race').hidden&&!dialog.open
+ if(playing!==dock.classList.contains('sleep')){
+  previous='';locked=true;clearSince=0;$('backHint').hidden=true
+ }
  dock.classList.toggle('sleep',playing)
  if(playing){mark(null);return}
  const parent=dialog.open?dialog:document.body
@@ -32,54 +37,82 @@ export function syncTV(){
  if(!list.includes(focus))mark(list.find(b=>b.classList.contains('primary'))||list[0])
 }
 export function disableTV(){
- session++;stream?.getTracks().forEach(t=>t.stop());stream=null
+ session++;clearTimeout(timer);stream?.getTracks().forEach(t=>t.stop());stream=null
  video.srcObject=null;dock.hidden=true;document.body.append(dock);mark(null)
- $('tv').setAttribute('aria-pressed','false')
+ $('backHint').hidden=true;$('tv').setAttribute('aria-pressed','false')
 }
-$('off').onclick=disableTV
+function navigate(frame,playing,beep){
+ const {found,palms,now}=frame
+ const poses=found.filter(p=>p.kind==='body')
+ let action=poses.map(command).find(Boolean)||''
+ if(playing){
+  // Short sports swings never leave a game.
+  action=poses.some(p=>command(p)==='Kembali')?'Kembali':''
+ }else if(!action&&!poses.some(p=>p.left||p.right)){
+  action=palms.map(gesture).find(Boolean)||''
+ }
+ if(action!==previous){
+  if(action&&!locked&&!playing)document.dispatchEvent(new Event('menu-navigation'))
+  begin=now;previous=action
+ }
+ if(!action){
+  if(!clearSince)clearSince=now
+  if(now-clearSince>240)locked=false
+ }else clearSince=0
+ const delay=playing?1700:action==='Kembali'?1100:action==='Pilih'?900:500
+ const amount=action&&!locked?Math.max(0,(now-begin)/delay):0
+ $('hold').value=amount
+ $('gesture').textContent=locked?'Turunkan tangan':action?'Tahan • '+action:'Angkat atau rentangkan tangan'
+ $('backHint').hidden=!playing||amount<.24
+ if(playing&&amount>=.24)$('backHint').textContent='Tahan untuk jeda • '+Math.round(amount*100)+'%'
+ if(amount<1)return
+ const list=targets()
+ if(action==='Kembali'){
+  locked=true
+  if(playing)$('pause').click()
+  else if($('quit'))$('quit').click()
+  else if(dialog.open)$('close').click()
+  else mark(list[0])
+ }else if(action==='Pilih'){
+  locked=true;focus?.click()
+ }else{
+  const next=list[(list.indexOf(focus)+(action==='Kiri'?-1:1)+list.length)%list.length]
+  mark(next);begin=now+180
+ }
+ syncTV();beep(430,610)
+}
 export async function enableTV(fail,beep){
- if(!dock.hidden){disableTV();return}
+ if(!dock.hidden)return
  const id=++session
  dock.hidden=false;$('gesture').textContent='Menyiapkan kamera…';$('tv').setAttribute('aria-pressed','true')
  syncTV()
+ function abort(e){if(id===session){disableTV();fail(e)}}
  try{
-  const source=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:'user',width:{ideal:640},height:{ideal:480}}})
+  const source=await openStream()
   if(id!==session){source.getTracks().forEach(t=>t.stop());return}
   stream=source;video.srcObject=source;await video.play()
   if(id!==session)return
-  detector??=await loadHands()
-  const canvas=document.createElement('canvas');canvas.width=320;canvas.height=Math.round(320*video.videoHeight/video.videoWidth)
-  const ctx=canvas.getContext('2d')
+  const read=await sensor(video)
+  if(id!==session)return
   previous='';locked=false
   function tick(){
    if(id!==session)return
    try{
-    if(!stream.active)throw Error()
-    if(document.hidden||dock.classList.contains('sleep')){setTimeout(tick,220);return}
-    syncTV()
-    ctx.drawImage(video,0,0,canvas.width,canvas.height)
-    const now=performance.now()
-    const action=detector.detectForVideo(canvas,now).landmarks.map(gesture).find(Boolean)||''
-    if(action!==previous){begin=now;previous=action}
-    if(!action){
-     if(!clearSince)clearSince=now
-     if(now-clearSince>230)locked=false
-    }else clearSince=0
-    const amount=action&&!locked?(now-begin)/(action==='Pilih'?920:520):0
-    $('hold').value=amount
-    $('gesture').textContent=locked?'Turunkan tangan':action?'Tahan • '+action:'Angkat telapak terbuka'
-    if(amount>=1){
-     const list=targets()
-     if(action==='Pilih'){
-      locked=true;focus?.click();syncTV();beep(530,760)
-     }else{
-      mark(list[(list.indexOf(focus)+(action==='Kiri'?-1:1)+list.length)%list.length])
-      begin=now+140;beep(430,510)
-     }
+    if(!stream.active)throw Error('Kamera terputus')
+    const playing=!$('race').hidden&&!dialog.open
+    if(document.hidden||(playing&&!listener)){timer=setTimeout(tick,180);return}
+    const start=performance.now()
+    if(video.readyState>=2){
+     const frame=read(!playing,listener?.count||1,listener?.withHands)
+     listener?.update(frame)
+     syncTV()
+     if(playing===(!$('race').hidden&&!dialog.open))navigate(frame,playing,beep)
     }
-    setTimeout(tick,90)
-   }catch(e){disableTV();fail(e)}
+    // Allow the browser to draw between inferences, even on slow phones.
+    const spent=performance.now()-start
+    timer=setTimeout(tick,Math.max(22,spent*.45,(playing?66:108)-spent))
+   }catch(e){abort(e)}
   }
   tick()
- }catch(e){if(id===session){disableTV();fail(e)}}
+ }catch(e){abort(e)}
 }

@@ -6,15 +6,17 @@ Portal game olahraga gratis berbasis web. Empat game tersedia dengan 20 level pe
 Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` lalu buka http://127.0.0.1:4173. Seluruh aset ada di public sehingga permainan lokal tidak membutuhkan internet. Untuk hosting, sajikan isi public melalui HTTPS dengan tipe MIME JavaScript untuk .mjs dan application/wasm untuk .wasm.
 
 ## Kontrol
-- Mode TV perlu diaktifkan sekali di beranda dan membutuhkan izin kamera. Tahan telapak terbuka di sepertiga kiri atau kanan gambar untuk berpindah. Tahan di tengah sekitar satu detik untuk memilih, kemudian turunkan tangan.
-- Saat kalibrasi, berdiri tegak dengan ruang di atas kepala. Dalam mode berdua, P1 berada di kiri pratinjau dan P2 di kanan. Pastikan area bermain lapang.
-- Miringkan badan atau geser kepala untuk pindah rel. Kembali tegak untuk ke tengah. Lompat kecil untuk melewati palang. Hindari peti. Tunduk selama satu detik untuk jeda.
+- Mode TV aktif saat memilih kamera atau menekan Mode TV di beranda. Izin kamera hanya diperlukan saat diminta oleh browser. Untuk berpindah, rentangkan tangan kiri atau kanan ke samping. Angkat tangan kiri untuk memilih, tangan kanan untuk kembali. Turunkan tangan sesudah memilih. Saat tubuh terlalu dekat, gunakan telapak di sepertiga kiri, tengah (pilih), atau kanan gambar.
+- Saat kalibrasi, berdiri tegak. Usahakan bahu dan pinggang terlihat. Dalam mode berdua, P1 mulai di kiri pratinjau dan P2 di kanan. Jarak pemain boleh berbeda. Wajah tidak wajib terlihat. Hindari saling menutupi seluruh badan.
+- Geser badan untuk pindah rel. Kembali tegak untuk ke tengah. Lompat kecil untuk melewati palang. Saat terlacak sebagian, sistem mencoba beralih dari tubuh ke wajah. Jika pemain hilang, arah terakhir ditahan 0,8 detik lalu kembali ke tengah. Permainan tetap berjalan.
+- Tahan tangan kanan di atas kepala sekitar dua detik untuk jeda. Turunkan lalu angkat lagi untuk kembali ke koleksi game. Tangan kiri melanjutkan permainan dari jeda.
+- Setelah berhasil, level 1–19 lanjut otomatis setelah lima detik tanpa kalibrasi ulang. Gerakkan pilihan atau sentuh dialog untuk membatalkan.
 - Badminton dan Basket Mania memakai arah badan untuk memilih posisi. Angkat telapak setinggi wajah saat penanda masuk zona hijau, lalu turunkan sebelum giliran berikutnya. Lompat kecil juga bisa menjadi pemicu pukulan atau lemparan. Untuk Lompat Tali, lompat saat penanda hijau.
 - Tombol layar, A/W/D (P1) dan panah (P2) juga tersedia. Saat sendiri bisa memakai keduanya.
-- Pemrosesan kamera lokal. Mode TV tetap memakai kamera saat di menu hingga dimatikan. Tanpa Mode TV, keluar dari permainan untuk menghentikan kamera.
+- Pemrosesan kamera lokal. Mode TV tetap memakai kamera saat di menu hingga dimatikan. Gunakan Matikan Mode TV untuk menghentikan kamera.
 - Gunakan browser modern dengan WebAssembly dan WebGL untuk kamera. Pilih tombol jika perangkat lambat.
 
 ## Pengembangan
 Daftar permainan ada di public/app.js. Tampilan dan kontrol terpisah dari logika level (race.js, sports.js) dan gambar Canvas (draw.js, court.js). Setelah npm ci, jalankan server, lalu npm test dengan Chrome terpasang. Data uji berupa gambar sintetis di folder test, tidak ikut dihosting.
 
-Ilustrasi dibuat khusus untuk proyek ini. Font Fredoka dan Nunito memakai lisensi OFL di public. MediaPipe Tasks Vision, BlazeFace short range dan Hand Landmarker dari Google MediaPipe digunakan untuk pelacakan lokal (Apache 2.0). Semua level bebas dimainkan tanpa pembayaran.
+Ilustrasi dibuat khusus untuk proyek ini. Font Fredoka dan Nunito memakai lisensi OFL di public. MediaPipe Tasks Vision, Pose Landmarker Lite, BlazeFace short range dan Hand Landmarker dari Google MediaPipe digunakan untuk pelacakan lokal (Apache 2.0). Semua level bebas dimainkan tanpa pembayaran.

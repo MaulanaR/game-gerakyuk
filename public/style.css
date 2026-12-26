@@ -40,3 +40,25 @@ dialog{border:0;border-radius:28px;padding:28px;width:min(460px,94vw);color:inhe
  .hud{top:2px;padding:3px 5px;font-size:11px}
  .pad button{height:32px}
 }
+#backHint{position:absolute;top:18%;background:#173465ed;border-radius:18px;color:white;padding:12px 20px;z-index:4;align-self:center}
+.guide{font-size:14px;line-height:1.4;margin-top:6px;color:#b5e5ff}
+#auto{font-size:16px;text-align:center;color:#1956b2}
+@media(max-width:940px){dialog #monitor{grid-row:span 4}dialog .guide{font-size:11px}}
+@media(min-width:941px){body:has(#dock:not([hidden])) main{padding-bottom:130px}}
+@media(max-width:760px){body:has(#dock:not([hidden])) main{padding-bottom:290px}}
+@media(max-width:940px){
+ dialog:has(#dock){padding-bottom:18px}
+ dialog #dock{position:relative;inset:auto;margin-top:17px;grid-template-columns:34% 1fr;column-gap:4px}
+ dialog #gesture{font-size:13px}
+ dialog #off{font-size:12px}
+ dialog:has(#preview) #dock{display:block}
+ dialog:has(#preview) #monitor{display:none}
+ dialog:has(#dock) .levels{gap:6px}
+ dialog:has(#dock) .levels button{padding:5px}
+ dialog:has(#dock) label{margin-top:8px}
+ dialog:has(#dock) #tip{font-size:14px}
+ dialog:has(#dock) #hint{font-size:12px}
+}
+@media(min-width:941px){
+ body:has(#dock:not([hidden])) main{padding-bottom:320px}
+}
