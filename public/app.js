@@ -1,10 +1,10 @@
 import {quiz,quizRules} from './quiz.js?v=7'
-import {configure,settings,sfx,background} from './audio.js?v=6'
+import {configure,settings,sfx,background} from './audio.js?v=8'
 import {sports,rules} from './sports.js?v=7'
-import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=4'
+import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=8'
 import {icon} from './icons.js'
-import {camera} from './camera.js?v=7'
-import {race} from './race.js?v=7'
+import {camera} from './camera.js?v=8'
+import {race} from './race.js?v=8'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0,family=false,child=1
 const role=i=>family?(i===child?'Anak':'Orang tua'):'P'+(i+1)
@@ -38,7 +38,7 @@ function speaker(){
 function soundPanel(close){
  const {volume,nature}=settings()
  modal('Pengaturan suara',`
- <p>Angin, kicauan burung sesekali, dan efek permainan tanpa musik.</p>
+ <p>Kicauan burung pelan, embusan angin di dedaunan, dan efek permainan tanpa musik.</p>
  <label for="nature">Suara alam <output id="bgVal"></output></label>
  <input type="range" min="0" max="100" id="nature" value="${nature}">
  <label for="effects">Efek permainan <output id="fxVal"></output></label>

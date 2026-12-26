@@ -10,7 +10,7 @@ Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` la
 - Saat kalibrasi, berdiri tegak. Usahakan bahu dan pinggang terlihat. Dalam mode berdua, P1 mulai di kiri pratinjau dan P2 di kanan. Jarak pemain boleh berbeda. Wajah tidak wajib terlihat. Hindari saling menutupi seluruh badan.
 - Geser badan untuk pindah rel. Kembali tegak untuk ke tengah. Lompat kecil untuk melewati palang. Saat terlacak sebagian, sistem mencoba beralih dari tubuh ke wajah. Jika pemain hilang, arah terakhir ditahan 0,8 detik lalu kembali ke tengah. Permainan tetap berjalan.
 - Tahan tangan kanan di atas kepala sekitar dua detik untuk jeda. Turunkan lalu angkat lagi untuk kembali ke koleksi game. Tangan kiri melanjutkan permainan dari jeda.
-- Setelah berhasil, level 1–19 lanjut otomatis setelah lima detik tanpa kalibrasi ulang. Gerakkan pilihan atau sentuh dialog untuk membatalkan.
+- Setelah berhasil, level 1â€“19 lanjut otomatis setelah lima detik tanpa kalibrasi ulang. Gerakkan pilihan atau sentuh dialog untuk membatalkan.
 - Badminton dan Basket Mania memakai arah badan untuk memilih posisi. Angkat telapak setinggi wajah saat penanda masuk zona hijau, lalu turunkan sebelum giliran berikutnya. Lompat kecil juga bisa menjadi pemicu pukulan atau lemparan. Untuk Lompat Tali, lompat saat penanda hijau.
 - Balap Mobil memakai posisi badan untuk menyalip. Angkat tangan sebentar untuk mengaktifkan turbo selama 1,35 detik. Turbo bisa dipakai lagi setiap empat detik. Pemain yang finis tercepat menang.
 - Untuk kuis, geser badan ke jawaban lalu angkat tangan sebentar. Alternatifnya ketuk jawaban atau pilih dengan tombol arah lalu tekan atas. Dalam mode berdua, jawaban benar ditampilkan sesudah kedua pemain menjawab atau waktu habis.
@@ -21,7 +21,7 @@ Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` la
 
 ## Audio
 
-Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume suara alam dan efek secara terpisah. Pengaturan disimpan di perangkat ini. Suara aktif setelah interaksi pertama sesuai kebijakan browser. Desiran angin dan kicauan burung dibuat dengan Sound. Setelah kicauan pertama, jeda antarkicauan diacak antara 20 dan 45 detik. Efek pendek dibuat di Web Audio dari derau yang disaring dan mengikuti aksi pemain. Tidak ada musik atau trek instrumen.
+Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume suara alam dan efek secara terpisah. Pengaturan disimpan di perangkat ini. Suara aktif setelah interaksi pertama sesuai kebijakan browser. Kicauan pelan mengalun terus selama bermain. Embusan angin di dedaunan sesekali terdengar di beranda, Lari-larian, Lompat Tali dan Tebak Buah. Balap Mobil memiliki suara mesin dan ban. Tepuk tangan terdengar saat level berhasil. Rekaman dibuat dengan Sound. Efek pendek dibuat di Web Audio dari derau yang disaring dan mengikuti aksi pemain. Tidak ada musik atau trek instrumen.
 
 ## Mode Keluarga
 Pilih game, pilih Keluarga, lalu tentukan sisi anak sesuai tampilan di layar. P1 di kiri, P2 di kanan. Gunakan Kamera atau Tombol. Dengan kamera, berdiri tenang sekitar dua detik sampai kedua indikator penuh. Kamera mengukur posisi netral dan skala gerakan tiap pemain secara terpisah di perangkat. Jika perlu, pilih Kalibrasi Manual. Untuk mengulang kalibrasi, buka Jeda lalu Atur Ulang.

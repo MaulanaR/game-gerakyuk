@@ -16,7 +16,7 @@ export const openStream=()=>navigator.mediaDevices.getUserMedia({audio:false,vid
 export async function sensor(video){
  const {pose,createFace}=await (engine??=load().catch(e=>{engine=null;throw e}))
  const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d',{alpha:false})
- let missed=0,checked=0
+ let missed=0,checked=0,retries=0
  return function read(menu,count,withHands){
   const aspect=video.videoWidth/video.videoHeight
   const width=Math.round(Math.min(448,400*aspect))
@@ -25,7 +25,16 @@ export async function sensor(video){
   }
   ctx.drawImage(video,0,0,canvas.width,canvas.height)
   const now=performance.now()
-  const bodies=(pose?.detectForVideo(canvas,now).landmarks||[]).map(k=>torso(k,aspect)).filter(Boolean)
+  // A static pair can repeatedly yield one detection. Change the sampling
+  // alignment on occasional frames without running a second inference.
+  const retry=count===2&&pose&&missed&&now-missed>450&&++retries%4===0
+  const shift=retry?Math.round(width*.019)*(retries%8?1:-1):0
+  if(shift)ctx.drawImage(canvas,shift,0)
+  const bodies=(pose?.detectForVideo(canvas,now).landmarks||[]).map(k=>{
+   if(shift)for(const joint of k)joint.x-=shift/width
+   return torso(k,aspect)
+  }).filter(Boolean)
+  if(shift)ctx.drawImage(video,0,0,canvas.width,canvas.height)
   const found=[]
   for(const p of bodies){
    if(!found.some(a=>Math.abs(a.x-p.x)<.36*p.w&&Math.abs(a.y-p.y)<.3*p.h))found.push(p)

@@ -1,4 +1,4 @@
-import {openStream,sensor} from './sensor.js'
+import {openStream,sensor} from './sensor.js?v=8'
 import {command} from './body.js'
 const $=id=>document.getElementById(id)
 const dock=$('dock'),video=dock.querySelector('video'),dialog=document.querySelector('dialog')

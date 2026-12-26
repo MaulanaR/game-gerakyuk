@@ -1,6 +1,6 @@
 import {players} from './body.js?v=7'
 import {swing} from './hands.js'
-import {subscribe,tvStream} from './tv.js?v=4'
+import {subscribe,tvStream} from './tv.js?v=8'
 export function camera(count,update,withHands,child=-1){
  const box=document.getElementById('cam'),video=box.querySelector('video'),canvas=box.querySelector('canvas'),ctx=canvas.getContext('2d')
  const tracking=players(count,child),lastUp=Array(count).fill(-Infinity)

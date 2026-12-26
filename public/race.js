@@ -44,9 +44,9 @@ export function race(level,num,sfx,finish,car=false,child=-1){
   if(absolute)p.lane=d
   else if(d)p.lane=Math.min(1,Math.max(-1,p.lane+d))
   else if(car){
-   if(time>=0&&p.cool<=0){p.boost=1.35;p.cool=4;sfx('jump')}
+   if(time>=0&&p.cool<=0){p.boost=1.35;p.cool=4;sfx('turbo')}
   }else if(!p.jump&&time>=-.2){p.jump=.84;sfx('jump')}
-  if(old!==p.lane&&time>0)sfx('move')
+  if(old!==p.lane&&time>0)sfx(car?'tire':'move')
  }
  function key(e){
   if(e.repeat)return
