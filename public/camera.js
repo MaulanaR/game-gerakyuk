@@ -37,11 +37,18 @@ export function camera(count,update,withHands,child=-1){
    }
   })
   if(calibrated&&withHands){
+   for(const slot of slots)slot.now=now
    for(const hand of palms){
     const x=1-hand[9].x
-    const nearest=slots.map(({p},i)=>({i,d:p?Math.abs(x-p.x):Infinity})).sort((a,b)=>a.d-b.d)[0]
-    const i=nearest.i,{p,input}=slots[i]
-    if(p&&input&&nearest.d<.38&&swing(hand,p)){
+    const ranked=slots.map(({p,last,age},i)=>{
+     const body=p||(age<650?last:null)
+     return {i,d:body?Math.abs(x-body.x):Infinity}
+    }).sort((a,b)=>a.d-b.d)
+    const {i,d}=ranked[0],slot=slots[i],{p,input}=slot
+    if(!p||!input||d>=.38||ranked[1]?.d-d<.035)continue
+    const up=swing(hand,p)
+    if(!slot.palm||slot.palm.y>hand[9].y)slot.palm={x,y:hand[9].y,up}
+    if(up){
      if(now-lastUp[i]>350)input.jump=true
      lastUp[i]=now
     }

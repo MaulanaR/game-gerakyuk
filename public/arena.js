@@ -1,5 +1,5 @@
-import {create,load} from './valley.js?v=12'
-import {court} from './court.js?v=13'
+import {create,load} from './valley.js?v=14'
+import {court} from './court.js?v=14'
 
 let assets
 const pool=[]
@@ -74,20 +74,43 @@ export function arena(canvas,kind,i){
   d(i?'rose':bad?'jade':'sky',x,y,0,1,1,1,facing)
   d(i?'two':'one',x,y+.695,.345)
   d(name,x,y+Math.max(.12,(height-y-1)*.69/9),-.05,1,1,1,facing)
+  const hand=p.grip,release=p.release
+  // Anchor the equipment to the wrist and stretch the forearm from the shoulder.
+  const hx=hand?.x??.72,hy=hand?.y??1.04
+  const hz=hand ? .58 : -.29
+  const tilt=hand?.tilt??0
   for(const s of [-1,1]){
    d('shoe',x+s*.218,y,0,1,1,1,facing,s*(p.lane-p.x)*.75)
-   d(bad?'paw':'arm',x+s*.52,y+.79+swing*.2,-.13,1,1,1,facing,.48+swing*.58)
+   if(hand&&(s===hand.side||hand.both)){
+    const ax=s*.34,ay=.82
+    const dx=hx-ax+(bad?0:s*.18),dy=hy-ay,dz=hz-.18
+    const planar=Math.hypot(dx,dy)
+    d(bad?'paw':'arm',x+ax+dx/2,y+ay+dy/2,.18+dz/2,
+     .92,Math.hypot(planar,dz)/.54,.92,0,Math.atan2(dz,planar),-Math.atan2(dx,dy))
+   }else d(bad?'paw':'arm',x+s*.52,y+.79+swing*.2,-.13,1,1,1,facing,.48+swing*.58)
   }
   if(bad){
-   d('racket',x+.72,y+1.04,-.29,1,1,1,Math.PI,.24+swing*1.13)
+   d('racket',x+hx,y+hy,hz,1,1,1,Math.PI,hand ? .14+swing*.6 : .24+swing*1.13,-tilt)
    const approach=clamp(t/.64)
-   const z=played?-.82-u*12:-10+9.18*approach
-   d('birdie',played?p.shot*2.7+.62-u*.62:a+.62*approach,
-    played?1.62+(hit?Math.sin(u*2.9)*1.93:-u*1.46):2.7-1.08*approach+Math.sin(approach*3.14),z,1,1,1,0,-.5)
-  }else if(played){
+   const grip=played?release:hand
+   const plane=grip ? .55 : -.82
+   const contactX=grip?grip.x+.83*Math.sin(grip.tilt):.62
+   const contactY=grip?grip.y+.83*Math.cos(grip.tilt)+.08:1.62
+   const arc=1.5+(release?.power??.5)
+   const outgoing=((release?.origin??p.shot)*2.7+contactX)*(1-u)+(release?.direction??0)*u*3
+   d('birdie',played?outgoing:a+contactX*approach,
+    played?contactY+(hit?Math.sin(u*2.9)*arc:-u*1.46):2.7*(1-approach)+contactY*approach+Math.sin(approach*3.14),
+    played?plane-u*12:-10+(10+plane)*approach,1,1,1,0,-.5)
+  }else if(played&&(!release||u>=.16)){
+   // Let the visible grip catch up to the sample before releasing the shot.
+   const flight=release?(u-.16)/.84:u
    const dest=hit?a:a+1.14
-   d('ball',(p.shot*2.7+.58)*(1-u)+dest*u,1.05+1.24*u+2.15*Math.sin(u*Math.PI),-.33-3.67*u,1,1,1,u*6)
-  }else d('ball',x+.68,.53+.48*Math.abs(Math.sin(time*6)),-.27)
+   const bx=(release?.origin??p.shot)*2.7+(release?.x??.58),by=release?release.y+.31:1.05
+   const arc=1.83+(release?.power??.5)*.64
+   d('ball',bx*(1-flight)+dest*flight,by*(1-flight)+2.29*flight+arc*Math.sin(flight*Math.PI),
+    (release ? .8 : -.33)*(1-flight)-4*flight,1,1,1,flight*6)
+  }else if(hand)d('ball',x+hx,y+hy,.8,1,1,1,tilt)
+  else d('ball',x+.68,.53+.48*Math.abs(Math.sin(time*6)),-.27)
  }
  return {resize,stop,paint}
 }

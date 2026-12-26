@@ -28,6 +28,11 @@ Pilih game, pilih Keluarga, lalu tentukan sisi anak sesuai tampilan di layar. P1
 
 Gerakan kecil anak lebih mudah terdeteksi. Anak mendapat lima nyawa dan lebih sedikit rintangan di kedua balapan, serta target lebih rendah dan toleransi waktu lebih besar di olahraga. Dalam kuis, soal anak dibatasi sampai tingkat enam dan waktu bersama ditambah tiga detik. Keluarga naik level bila salah satu pemain berhasil. Progres keluarga tersimpan terpisah dari mode biasa.
 
+## Raket dan bola dengan kamera
+Pilih Badminton atau Basket Mania, lalu pilih Kamera. Bahu dan pergelangan tangan perlu terlihat. Geser badan ke arah target. Di Badminton, angkat tangan pilihan sedikit lebih tinggi dari tangan lain lalu ayunkan saat indikator hijau. Di Basket Mania, pegang bola virtual dengan satu tangan atau rapatkan dua tangan di depan dada dan dorong ke atas saat hijau. Turunkan tangan sebelum mencoba lagi. Untuk mode Keluarga, sisakan ruang di antara kedua pemain.
+
+Kendali mengikuti posisi pergelangan relatif terhadap badan di bidang kamera. Jarak maju-mundur dan rotasi jari tidak diukur. Arah dan kecepatan ayunan memengaruhi lintasan visual, sedangkan skor bergantung pada arah badan dan waktu aksi. Pemrosesan memakai hasil pelacakan tubuh yang sudah ada dan berjalan di perangkat. Jalankan `node test/grip.mjs` dan `node test/hand-play.cjs` untuk menguji gerakan dan pemisahan skor.
+
 ## Penanda gerak
 Ikuti garis putih. Ketika masuk zona hijau, lakukan gerakan sesuai tulisan di atasnya. Di Badminton dan Basket Mania, geser dulu ke arah target lalu angkat tangan. Di Lompat Tali dan saat ada palang di rel Lari-larian, lompat kecil. Zona hijau olahraga mengikuti toleransi masing-masing pemain.
 

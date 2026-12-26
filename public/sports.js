@@ -1,4 +1,5 @@
-import {arena} from './arena.js?v=13'
+import {arena} from './arena.js?v=14'
+import {handControl} from './grip.js?v=14'
 
 export function rules(kind,level){
  const turns=10+Math.floor(level/3)
@@ -32,12 +33,18 @@ export function sports(kind,level,num,sfx,finish,child=-1){
   pane.append(cue)
   const range=i===child?radius+.075:radius
   cue.querySelector('b').style.cssText='left:'+100*(.64-range)+'%;width:'+range*200+'%'
-  return {cue,marker:cue.querySelector('i'),canvas:pane.firstChild,hud:pane.children[1],lane:0,x:0,coins:0,lives:1,goal:i===child?Math.ceil(goal*.65):goal,radius:range,attempt:-1,hit:-1,action:-100,shot:0,trip:-100,stumble:-1,landed:true}
+  return {control:kind==='rope'?null:handControl(kind==='basket',i===child),cue,marker:cue.querySelector('i'),canvas:pane.firstChild,hud:pane.children[1],lane:0,x:0,coins:0,lives:1,goal:i===child?Math.ceil(goal*.65):goal,radius:range,attempt:-1,hit:-1,action:-100,shot:0,trip:-100,stumble:-1,landed:true}
  })
  for(const [i,p] of players.entries())p.view=arena(p.canvas,kind,i)
  function resize(){players.forEach(p=>p.view.resize())}
  resize()
- function move(i,d,absolute=false){
+ function track(i,slot){
+  const p=players[i]
+  if(done||paused||!p)return
+  const gesture=p.control.read(slot)
+  if(gesture)move(i,0,false,gesture)
+ }
+ function move(i,d,absolute=false,gesture){
   const p=players[i]
   if(!p||paused||done)return
   if(absolute||d){
@@ -49,6 +56,9 @@ export function sports(kind,level,num,sfx,finish,child=-1){
   if(turn>=turns||p.attempt===turn||phase<.15||phase>.93||p.stumble===turn)return
   if(kind==='rope'&&time-p.trip<.54)return
   if(phase<.64-p.radius&&kind!=='rope'){p.early=time;return}
+  // Freeze the actual contact sample. The next camera frame can move the
+  // player's hands without steering a projectile already in flight.
+  p.release=gesture?{...gesture,origin:p.x}:p.grip?{...p.grip,origin:p.x,power:.5,direction:0}:null
   p.attempt=turn;p.action=time;p.shot=p.lane;p.shotPhase=phase
   if(p.lane===target(kind,level,turn)&&Math.abs(phase-.64)<=p.radius){
    p.hit=turn;p.coins++;sfx(kind==='rope'?'jump':kind==='basket'?'basket':'racket')
@@ -91,6 +101,7 @@ export function sports(kind,level,num,sfx,finish,child=-1){
    if(p.cue.dataset.state!==state)p.cue.dataset.state=state
    if(p.cue.firstChild.textContent!==message)p.cue.firstChild.textContent=message
    p.marker.style.left=phase*100+'%'
+   p.grip=p.control?.step(now,dt)
    p.view.paint(p,turn,phase,lane,p.radius,label,time,period)
   })
   if(time>=period*turns&&players.every(p=>time-p.trip>.64)){
@@ -98,5 +109,5 @@ export function sports(kind,level,num,sfx,finish,child=-1){
   }else frame=requestAnimationFrame(tick)
  }
  frame=requestAnimationFrame(tick)
- return {move,stop,pause(){paused=true;cancelAnimationFrame(frame)},resume(){paused=false;last=performance.now();frame=requestAnimationFrame(tick)}}
+ return {move,stop,track:kind==='rope'?null:track,pause(){paused=true;cancelAnimationFrame(frame)},resume(){paused=false;last=performance.now();frame=requestAnimationFrame(tick)}}
 }

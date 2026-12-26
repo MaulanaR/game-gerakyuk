@@ -1,11 +1,11 @@
 import {quiz,quizRules} from './quiz.js?v=7'
 import {configure,settings,sfx,background} from './audio.js?v=8'
-import {sports,rules} from './sports.js?v=13'
+import {sports,rules} from './sports.js?v=14'
 import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=9'
 import {icon} from './icons.js'
-import {camera} from './camera.js?v=9'
-import {kit} from './valley.js?v=12'
-import {race} from './race.js?v=12'
+import {camera} from './camera.js?v=14'
+import {kit} from './valley.js?v=14'
+import {race} from './race.js?v=14'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0,family=false,child=1
 const role=i=>family?(i===child?'Anak':'Orang tua'):'P'+(i+1)
@@ -79,7 +79,7 @@ $('help').onclick=()=>modal('Cara Main',`
 <p><b>Saat bermain</b><br>Tahan tangan kanan tinggi selama dua detik untuk jeda. Turunkan lalu angkat lagi untuk memilih game lain. Kalau level berhasil, level berikutnya dimulai otomatis setelah lima detik.</p>
 <p><b>Mode Keluarga</b><br>Pilih posisi anak di layar. Anak mendapat tantangan lebih ringan. Cukup satu pemain mencapai target agar keluarga naik level. Berdiri tenang sampai kedua indikator penuh.</p>
 <p><b>Posisi pemain</b><br>Usahakan bahu dan pinggang terlihat. Untuk berdua, P1 mulai di kiri layar dan P2 di kanan. Boleh beda jarak. Sisakan ruang untuk bergerak dan jangan saling menutupi sepenuhnya.</p>
-<p>Geser badan untuk berpindah. Lompat kecil untuk melewati palang atau tali. Saat penanda hijau di badminton dan basket, angkat tangan sebentar lalu turunkan.</p>
+<p>Geser badan untuk berpindah. Lompat kecil untuk melewati palang atau tali. Di Badminton, angkat tangan yang memegang raket lebih tinggi dari tangan satunya. Ayunkan saat hijau. Di Basket Mania, rapatkan kedua tangan di dada lalu dorong ke atas saat hijau. Turunkan tangan untuk bersiap lagi.</p>
 <p>Tanpa kamera, gunakan tombol layar atau A / W / D untuk P1 dan ← / ↑ / → untuk P2. Saat sendiri, kedua set tombol bisa dipakai.</p>
 <p><b>Balap Mobil</b><br>Geser badan untuk menyalip mobil lain. Angkat tangan sebentar untuk turbo. Waktu finis tercepat menang.</p>
 <p><b>Tebak Angka, Buah, dan Warna</b><br>Geser badan ke jawaban lalu angkat tangan sebentar. Hasil muncul setelah semua menjawab atau waktu habis.</p>
@@ -87,9 +87,9 @@ $('help').onclick=()=>modal('Cara Main',`
 <button class="primary" id="go">Kembali</button>`)||($('go').onclick=home)
 const games=[
  {name:'Lari-larian',kind:'race',key:'gerakLevel',tip:'Geser badan untuk pindah rel. Lompat saat garis masuk zona hijau. Hindari peti.'},
- {name:'Badminton',kind:'badminton',tip:'Ikuti arah kok. Saat penanda masuk zona hijau, angkat tangan setinggi wajah untuk memukul. Turunkan sebelum pukulan berikutnya.'},
+ {name:'Badminton',kind:'badminton',tip:'Geser ke arah kok. Saat hijau, ayunkan tangan kiri atau kanan. Turunkan tangan setelah memukul.'},
  {name:'Lompat Tali',kind:'rope',tip:'Lompat kecil saat garis putih masuk zona hijau dan muncul LOMPAT SEKARANG!'},
- {name:'Basket Mania',kind:'basket',tip:'Geser badan ke arah ring, lalu angkat tangan setinggi wajah saat penanda masuk zona hijau. Turunkan sebelum lemparan berikutnya.'},
+ {name:'Basket Mania',kind:'basket',tip:'Geser ke arah ring. Saat hijau, dorong bola ke atas dengan satu atau dua tangan. Turunkan lalu ulangi.'},
  {name:'Balap Mobil',kind:'car',tip:'Geser badan untuk menyalip. Angkat tangan sebentar untuk turbo. Hindari tabrakan dan raih waktu tercepat.'},
  ...['Angka','Buah','Warna'].map((title,i)=>({name:'Tebak '+title,kind:['number','fruit','color'][i],quiz:true,tip:'Geser badan ke pilihanmu lalu angkat tangan sebentar untuk menjawab.'}))
 ]
@@ -131,7 +131,7 @@ function setup(){
   $('roles').hidden=!family
   select('#side',child,i=>child=i)
   select('#control',cam?0:1,i=>cam=!i);select('.levels',level-1,i=>level=i+1)
-  const how=cam?entry.tip:entry.tip.replace('angkat tangan setinggi wajah','tekan ↑ atau W').replace('Lompat kecil','Tekan ↑ atau W').replace('Geser badan','Gunakan kiri atau kanan').split(' Turunkan')[0]
+  const how=cam?entry.tip:['badminton','basket'].includes(entry.kind)?'Geser dengan ← → atau A D. Saat hijau, tekan ↑ atau W.':entry.tip.replace('angkat tangan setinggi wajah','tekan ↑ atau W').replace('Lompat kecil','Tekan ↑ atau W').replace('Geser badan','Gunakan kiri atau kanan').split(' Turunkan')[0]
   const target=entry.quiz?quizRules(level):['race','car'].includes(entry.kind)?null:rules(entry.kind,level)
   const tip=!cam&&entry.quiz?'Pilih dengan ← → lalu tekan ↑, atau ketuk jawaban.':how.replace('Angkat tangan sebentar',cam?'Angkat tangan sebentar':'Tekan ↑ atau W')
   $('tip').textContent=tip+(target?' Target '+target.goal+' poin.':'')
@@ -169,10 +169,12 @@ function prepare(){
    return
   }
   if(!game||paused)return
-  slots.forEach(({input},i)=>{
+  slots.forEach((slot,i)=>{
+   const {input}=slot
    if(!input)return
    game.move(i,input.lane,true)
-   if(input.jump)game.move(i,0)
+   if(game.track)game.track(i,slot)
+   else if(input.jump)game.move(i,0)
   })
  },!['race','rope'].includes(games[chosen].kind),family?child:-1)
  if($('dock').hidden){autoTV=true;enableTV(cameraError,sfx)}

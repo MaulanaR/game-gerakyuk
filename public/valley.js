@@ -25,12 +25,14 @@ attribute vec3 point;
 attribute vec4 color;
 uniform vec4 view,loc,turn;
 uniform vec3 size;
+uniform vec2 roll;
 uniform float flash;
 varying lowp vec3 shade;
 void main(){
  vec3 p=point*size;
  p.yz=mat2(turn.z,turn.w,-turn.w,turn.z)*p.yz;
  p.xz=mat2(turn.x,turn.y,-turn.y,turn.x)*p.xz;
+ p.xy=mat2(roll.x,roll.y,-roll.y,roll.x)*p.xy;
  p+=loc.xyz;
  float depth=view.z-p.z;
  gl_Position=vec4((p.x-loc.w)*view.x,(p.y-view.w)*view.y+.49*depth,depth*1.004-.41,depth);
@@ -80,7 +82,7 @@ export function create({meshes,bytes}){
  const canvas=document.createElement('canvas')
  const gl=canvas.getContext('webgl',{antialias:false,alpha:false,depth:true,stencil:false,powerPreference:'low-power'})
  if(!gl)throw Error('No WebGL')
- const model=program(gl,vertex,fragment,['view','loc','turn','size','flash'])
+ const model=program(gl,vertex,fragment,['view','loc','turn','size','flash','roll'])
  const sky=program(gl,skyVertex,skyFrag,['ratio'])
  const triangle=upload(gl,gl.ARRAY_BUFFER,new Float32Array([-1,-1,3,-1,-1,3]))
  const geometry=upload(gl,gl.ARRAY_BUFFER,bytes)
@@ -92,8 +94,9 @@ export function create({meshes,bytes}){
   gl.uniform4f(model.view,2*f/canvas.width,2*f/canvas.height,9,h)
   gl.uniform1f(model.flash,0)
  }}
- let follow=0,previous
- function draw(name,x,y,z,w=1,h=w,d=w,yaw=0,pitch=0){
+ let follow=0,previous,angle
+ function draw(name,x,y,z,w=1,h=w,d=w,yaw=0,pitch=0,roll=0){
+  if(angle!==roll){gl.uniform2f(model.roll,Math.cos(roll),Math.sin(roll));angle=roll}
   const m=meshes[name]
   if(previous!==m){
    gl.vertexAttribPointer(0,3,gl.FLOAT,false,16,m.v)

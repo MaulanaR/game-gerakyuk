@@ -35,11 +35,12 @@ export function court(canvas,kind,player){
   }
   c.restore()
  }
- function mascot(x,y,s,action,back=false,tilt=0){
+ function mascot(x,y,s,action,back=false,tilt=0,grip=null){
   c.save();c.translate(x,y);c.scale(s,s)
   if(tilt){c.translate(-20*tilt,-36);c.rotate(tilt*1.49);c.translate(0,36)}
   for(const d of [-1,1]){
    oval(d*14,-16,10,16,limb);oval(d*17,-6,15,8,'#ed3546');oval(d*17,-3,15,4,white)
+   if(grip&&(grip.side===d||grip.both))continue
    const handY=-44-(rope?tilt*(d>0?24:12):action*23)
    line(d*16,-45,d*43,handY,limb,15);oval(d*43,handY,10,10,limb)
    if(bad&&d===1)racket(43,handY,(back?.85:.95)-action*1.14)
@@ -143,19 +144,33 @@ export function court(canvas,kind,player){
    c.bezierCurveTo(-182,y,-102,y,0,y);c.bezierCurveTo(102,y,182,y,43,486-jump);c.stroke()
   }
   if(rope&&t<.37)drawRope()
-  mascot(x,530-jump,1,pulse,!rope)
+  const grip=p.grip,release=p.release
+  mascot(x,530-jump,1,pulse,!rope,0,grip)
+  if(grip){
+   for(const s of [-1,1])if(grip.both||s===grip.side){
+    const hx=x+grip.x*57+(basket?s*11:0),hy=530-grip.y*57
+    line(x+s*16,485,hx,hy,limb,14);oval(hx,hy,9,10,limb)
+    if(bad)racket(hx,hy,grip.tilt)
+   }
+  }
   if(rope&&t>=.37)drawRope()
   if(basket){
-   const f=played?clamp(elapsed/(period*.18)):0
+   const f=played?clamp((elapsed-(release ? .08 : 0))/(period*.18)):0
    const goal=ok?tx:p.shot*157+(p.shot===lane?76:0)
-   const bx=((played?p.shot*157:x)+46)*(1-f)+goal*f
-   if(f<1||!played)ball(bx,475-215*f-550*f*(1-f),23-7*f)
+   const hand=played&&f>0?release:grip
+   const startX=hand?(played?hand.origin*157:x)+hand.x*57:(played?p.shot*157:x)+46
+   const startY=hand?530-hand.y*57:475
+   const bx=startX*(1-f)+goal*f
+   if(f<1||!played)ball(bx,startY*(1-f)+260*f-550*f*(1-f),23-7*f)
    else if(elapsed/period<.32)ball(goal,262+(elapsed/period-.18)*870,16)
   }
   if(bad){
    const incoming=clamp(t/.67),outgoing=clamp(elapsed/(period*.2))
    const f=ok?1-outgoing:incoming
-   const bx=(tx+60)*f,by=259+132*f-420*f*(1-f)+(ok?0:Math.max(0,t-.68)*610)
+   const hand=played?release:grip
+   const impact=hand?hand.x*57+79*Math.sin(hand.tilt):60
+   const depth=hand?271-hand.y*57-79*Math.cos(hand.tilt):132
+   const bx=(tx+impact)*f,by=259+depth*f-420*f*(1-f)+(ok?0:Math.max(0,t-.68)*610)
    if(!ok||outgoing<1){
     c.save();c.translate(bx,by);c.rotate((ok?Math.PI:0)-lane*.32)
     for(let k=-2;k<=2;k++)line(0,0,k*7,-28,white,7)
