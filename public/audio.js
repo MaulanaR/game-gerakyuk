@@ -1,7 +1,7 @@
-// Nature recordings and short bursts of filtered noise. No oscillators or score.
+// Wind ambience and short bursts of filtered noise. No oscillators or score.
 let context,fx,ambient,master,scene='home',enabled=true,volume=68,nature=34
 const buffers=new Map(),playing=new Map(),last=new Map(),effects=new Set()
-const mix={home:[.35,.45],race:[.68,.33],badminton:[.3,.75],rope:[.6,.2],basket:[0,.78],car:[0,1],number:[.18,.42],fruit:[.6,.35],color:[.28,.56]}
+const mix={home:.26,race:.33,badminton:.32,rope:.25,basket:.34,car:.48,number:.22,fruit:.24,color:.22}
 try{
  enabled=localStorage.gerakSound!=='off'
  volume=Number(localStorage.gyFx??68);nature=Number(localStorage.gyNature??34)
@@ -64,11 +64,11 @@ async function load(name){
 }
 function atmosphere(){
  if(!context)return
- const levels=mix[scene]||[0,0]
- ;['brook','wind'].forEach((name,i)=>{
-  if(levels[i]&&nature&&enabled&&!buffers.has(name))buffers.set(name,load(name).catch(()=>null))
-  playing.get(name)?.gain.setTargetAtTime(levels[i],context.currentTime,.25)
- })
+ const level=mix[scene]??0
+ if(level&&nature&&enabled&&!buffers.has('wind')){
+  buffers.set('wind',load('wind').catch(()=>buffers.delete('wind')))
+ }
+ playing.get('wind')?.gain.setTargetAtTime(level,context.currentTime,.25)
 }
 export function background(kind){
  scene=kind;atmosphere()

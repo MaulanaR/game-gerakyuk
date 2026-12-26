@@ -18,10 +18,11 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  })
  await p.goto(process.env.GAME_URL||'http://127.0.0.1:4173')
  await p.click('#sound')
- await p.waitForFunction(()=>performance.getEntriesByType('resource').filter(r=>r.name.endsWith('.mp3')).length>=2)
+ await p.waitForFunction(()=>performance.getEntriesByType('resource').some(r=>r.name.endsWith('/wind.mp3')))
  await p.waitForTimeout(1200)
  const mix=await p.evaluate(async()=>{
- const {sfx,configure,background}=await import('./audio.js')
+ const {sfx,configure,background}=await import('./audio.js?v=5')
+ for(const scene of ['race','badminton','rope','basket','car','number','fruit','color','home'])background(scene)
  const wait=ms=>new Promise(r=>setTimeout(r,ms))
  window.parts=[]
  await wait(700)
@@ -34,6 +35,7 @@ const {chromium}=require('playwright'),assert=require('node:assert/strict')
  configure(false);await wait(400);window.parts=[];await wait(400)
  return {bed,active,silent:rms(),rate,samples:data.flatMap(a=>Array.from(a,x=>Math.round(32767*x)))}
  })
+ assert.deepEqual(await p.evaluate(()=>performance.getEntriesByType('resource').map(r=>new URL(r.name).pathname).filter(path=>path.endsWith('.mp3'))),['/wind.mp3'])
  const {samples,rate,...levels}=mix
  console.log(levels)
  assert(levels.active>levels.bed&&levels.bed>.00001&&levels.silent<.00001)
