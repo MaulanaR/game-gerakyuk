@@ -112,13 +112,13 @@ function setup(){
  stop();$('race').hidden=true
  const entry=games[chosen]
  if(['car','race'].includes(entry.kind))kit().catch(()=>{})
- modal(entry.name,`<small id="tip"></small>
+ modal(entry.name,`<div class="setup-mode"><small id="tip"></small>
  <label>Mode main</label><div class="options modes"><div id="num"><button>1 Pemain</button><button>2 Pemain</button></div><button id="family">Keluarga</button></div>
  <div id="roles" hidden><label>Posisi anak di layar</label><div class="options" id="side"><button>Kiri · P1</button><button>Kanan · P2</button></div><small id="assist"></small></div>
  <label>Kontrol</label><div class="options" id="control"><button>${icon('camera')}Kamera</button><button>${icon('keys')}Tombol</button></div>
- <small id="hint"></small><label>Pilih level</label>
+ </div><small id="hint"></small><div class="setup-level"><label>Pilih level</label>
  <div class="levels">${Array.from({length:20},(_,i)=>'<button>'+(i+1)+'</button>').join('')}</div>
- <button class="primary" id="go"></button>`)
+ <button class="primary" id="go"></button></div>`)
  function select(css,val,fn){document.querySelectorAll(css+' button').forEach((b,i)=>{
   b.classList.toggle('chosen',i===val);b.setAttribute('aria-pressed',i===val)
   b.onclick=()=>{fn(i);refresh();mark($('go'))}
@@ -137,9 +137,9 @@ function setup(){
   $('tip').textContent=tip+(target?' Target '+target.goal+' poin.':'')
   if(family){
    $('tip').textContent=tip
-   $('assist').textContent=target?'Target anak '+Math.ceil(target.goal*.65)+' poin, orang tua '+target.goal+' poin. '+(entry.quiz?'Soal anak lebih mudah dan waktu bertambah 3 detik.':'Anak punya waktu lebih panjang untuk bergerak.'):'Anak punya 5 nyawa dan lebih sedikit rintangan. Orang tua punya 3 nyawa.'
+   $('assist').textContent=target?'Anak '+Math.ceil(target.goal*.65)+' poin, orang tua '+target.goal+' poin. '+(entry.quiz?'Soal anak lebih mudah dan waktu bertambah 3 detik.':'Waktu gerak anak lebih longgar.'):'Anak 5 nyawa dan lebih sedikit rintangan. Orang tua 3 nyawa.'
   }
-  $('hint').textContent=cam?'Kamera tetap aktif untuk navigasi menu hingga Mode TV dimatikan. Video diproses di perangkat ini.':num===1?'Gunakan ← ↑ →, A W D, atau tombol di layar.':'P1 pakai A W D, P2 pakai ← ↑ → atau tombol layar.'
+  $('hint').textContent=cam?'Video diproses di perangkat. Matikan Mode TV untuk menutup kamera.':num===1?'Gunakan ← ↑ →, A W D, atau tombol di layar.':'P1 pakai A W D, P2 pakai ← ↑ → atau tombol layar.'
   $('go').textContent=cam?'Siapkan Kamera':'Mulai Level '+level
  }
  refresh();$('go').onclick=()=>{cam?prepare():start()}
