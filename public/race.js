@@ -1,4 +1,4 @@
-import {renderer} from './draw.js?v=9'
+import {renderer} from './valley.js?v=10'
 export function course(level,car=false){
  const speed=8+level*.45,interval=2.35-level*.062,items=[]
  let seed=level*7231
@@ -33,7 +33,7 @@ export function race(level,num,sfx,finish,car=false,child=-1){
   }
   lanes.append(el)
   let obstacle=0
-  const p={view:renderer(el.firstChild,car),hud:el.children[1],items:items.filter(a=>i!==child||a.type==='coin'||++obstacle%3!==0).map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:i===child?5:3,hit:0,boost:0,cool:0,clock:0,step:0}
+  const p={view:renderer(el.firstChild,car,duration,i),hud:el.children[1],items:items.filter(a=>i!==child||a.type==='coin'||++obstacle%3!==0).map(a=>({...a})),x:0,lane:0,height:0,jump:0,coins:0,lives:i===child?5:3,hit:0,boost:0,cool:0,clock:0,step:0}
   el.querySelectorAll('button').forEach((b,k)=>b.onpointerdown=e=>{e.preventDefault();move(i,k-1)})
   return p
  })
@@ -57,7 +57,7 @@ export function race(level,num,sfx,finish,car=false,child=-1){
  }
  function resize(){players.forEach(p=>p.view.resize())}
  addEventListener('keydown',key);addEventListener('resize',resize)
- resize();function stop(){done=true;cancelAnimationFrame(frame);removeEventListener('keydown',key);removeEventListener('resize',resize)}
+ resize();function stop(){done=true;players.forEach(p=>p.view.stop());cancelAnimationFrame(frame);removeEventListener('keydown',key);removeEventListener('resize',resize)}
  function tick(now){
   const dt=Math.min(.1,(now-last)/1000);last=now
   if(done||paused)return
@@ -83,13 +83,13 @@ export function race(level,num,sfx,finish,car=false,child=-1){
      a.checked=true
      if(Math.abs(a.l-p.x)>.5)continue
      if(a.type==='coin'){p.coins++;a.taken=true;sfx('pop')}
-     else if(!p.hit&&(a.type==='wall'||p.height<.39)){p.lives--;p.hit=i===child?1.65:1;sfx('fall')}
+     else if(!p.hit&&(a.type==='wall'||p.height<.39)){a.collided=true;p.lives--;p.hit=i===child?1.65:1;sfx('fall')}
     }
    }
    let label='P'+(i+1)+'  '+(p.lives?'♥'.repeat(p.lives):'Selesai')+'  🪙 '+p.coins
    if(car)label+=' • '+(p.finishTime?p.finishTime.toFixed(1)+' dtk':p.cool>0?'Turbo '+Math.ceil(p.cool):'Turbo siap')
    if(p.hud.textContent!==label)p.hud.textContent=label
-   p.view.paint(p,p.items,Math.max(p.clock,0),speed,i)
+   p.view.paint(p,p.items,Math.max(p.clock,0),speed,i,now)
   })
   if(car)progress.value=Math.min(1,Math.max(...players.map(p=>p.clock))/duration)
   if(!players.some(p=>p.lives&&!p.finishTime)||(!car&&time>=duration)){

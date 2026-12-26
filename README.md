@@ -10,7 +10,7 @@ Dengan Node.js terpasang, buka Mulai.cmd di Windows atau jalankan `npm start` la
 - Saat kalibrasi, berdiri tegak. Usahakan bahu dan pinggang terlihat. Dalam mode berdua, P1 mulai di kiri pratinjau dan P2 di kanan. Jarak pemain boleh berbeda. Wajah tidak wajib terlihat. Hindari saling menutupi seluruh badan.
 - Geser badan untuk pindah rel. Kembali tegak untuk ke tengah. Lompat kecil untuk melewati palang. Saat terlacak sebagian, sistem mencoba beralih dari tubuh ke wajah. Jika pemain hilang, arah terakhir ditahan 0,8 detik lalu kembali ke tengah. Permainan tetap berjalan.
 - Tahan tangan kanan di atas kepala sekitar dua detik untuk jeda. Turunkan lalu angkat lagi untuk kembali ke koleksi game. Tangan kiri melanjutkan permainan dari jeda.
-- Setelah berhasil, level 1â€“19 lanjut otomatis setelah lima detik tanpa kalibrasi ulang. Gerakkan pilihan atau sentuh dialog untuk membatalkan.
+- Setelah berhasil, level 1Ã¢â‚¬â€œ19 lanjut otomatis setelah lima detik tanpa kalibrasi ulang. Gerakkan pilihan atau sentuh dialog untuk membatalkan.
 - Badminton dan Basket Mania memakai arah badan untuk memilih posisi. Angkat telapak setinggi wajah saat penanda masuk zona hijau, lalu turunkan sebelum giliran berikutnya. Lompat kecil juga bisa menjadi pemicu pukulan atau lemparan. Untuk Lompat Tali, lompat saat penanda hijau.
 - Balap Mobil memakai posisi badan untuk menyalip. Angkat tangan sebentar untuk mengaktifkan turbo selama 1,35 detik. Turbo bisa dipakai lagi setiap empat detik. Pemain yang finis tercepat menang.
 - Untuk kuis, geser badan ke jawaban lalu angkat tangan sebentar. Alternatifnya ketuk jawaban atau pilih dengan tombol arah lalu tekan atas. Dalam mode berdua, jawaban benar ditampilkan sesudah kedua pemain menjawab atau waktu habis.
@@ -27,6 +27,13 @@ Buka ikon speaker di beranda atau Pengaturan suara di menu jeda. Atur volume sua
 Pilih game, pilih Keluarga, lalu tentukan sisi anak sesuai tampilan di layar. P1 di kiri, P2 di kanan. Gunakan Kamera atau Tombol. Dengan kamera, berdiri tenang sekitar dua detik sampai kedua indikator penuh. Kamera mengukur posisi netral dan skala gerakan tiap pemain secara terpisah di perangkat. Jika perlu, pilih Kalibrasi Manual. Untuk mengulang kalibrasi, buka Jeda lalu Atur Ulang.
 
 Gerakan kecil anak lebih mudah terdeteksi. Anak mendapat lima nyawa dan lebih sedikit rintangan di kedua balapan, serta target lebih rendah dan toleransi waktu lebih besar di olahraga. Dalam kuis, soal anak dibatasi sampai tingkat enam dan waktu bersama ditambah tiga detik. Keluarga naik level bila salah satu pemain berhasil. Progres keluarga tersimpan terpisah dari mode biasa.
+
+## Dunia 3D
+Lari-larian dan Balap Mobil memakai 37 model low-poly yang dibuat di `build-world.mjs`. Jalankan `node build-world.mjs` untuk membuat ulang `public/valley.glb`. Pembaca WebGL di `public/valley.js` khusus untuk tata letak data generator ini. Model diunduh ketika salah satu game dipilih dan dapat dipakai ulang oleh kedua pemain.
+
+Di layar sentuh atau perangkat dengan maksimal empat inti logis, target gambar 3D sekitar 30 fps dengan batas 380 ribu piksel per tampilan. Saat lambat, resolusi diturunkan bertahap. Apabila WebGL tidak tersedia, model gagal dimuat, atau kinerja tetap sangat lambat, game bisa berlanjut dengan Canvas 2D. Skor, level, kontrol kamera dan aturan keluarga memakai logika yang sama.
+
+Jalankan `node test/world.cjs` untuk memeriksa 3D dan jalur cadangan. Untuk simulasi dua pemain dengan kamera di Chrome, jalankan `node test/mobile-perf.cjs` dengan variabel lingkungan `CAR=1` untuk Balap Mobil, atau tanpa variabel itu untuk Lari-larian.
 
 ## Pengembangan
 Daftar permainan ada di public/app.js. Tampilan dan kontrol terpisah dari logika level (race.js, sports.js, quiz.js) dan gambar Canvas (draw.js, court.js). Setelah npm ci, jalankan server, lalu npm test dengan Chrome terpasang. Data uji berupa gambar sintetis di folder test, tidak ikut dihosting.

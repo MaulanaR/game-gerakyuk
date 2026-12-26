@@ -4,7 +4,8 @@ import {sports,rules} from './sports.js?v=9'
 import {enableTV,disableTV,syncTV,tvStream,mark} from './tv.js?v=9'
 import {icon} from './icons.js'
 import {camera} from './camera.js?v=9'
-import {race} from './race.js?v=9'
+import {kit} from './valley.js?v=10'
+import {race} from './race.js?v=10'
 const $=id=>document.getElementById(id),dialog=document.querySelector('dialog')
 let chosen=0,family=false,child=1
 const role=i=>family?(i===child?'Anak':'Orang tua'):'P'+(i+1)
@@ -110,6 +111,7 @@ $('play').onclick=()=>choose(0)
 function setup(){
  stop();$('race').hidden=true
  const entry=games[chosen]
+ if(['car','race'].includes(entry.kind))kit().catch(()=>{})
  modal(entry.name,`<small id="tip"></small>
  <label>Mode main</label><div class="options modes"><div id="num"><button>1 Pemain</button><button>2 Pemain</button></div><button id="family">Keluarga</button></div>
  <div id="roles" hidden><label>Posisi anak di layar</label><div class="options" id="side"><button>Kiri · P1</button><button>Kanan · P2</button></div><small id="assist"></small></div>
@@ -196,7 +198,7 @@ function start(){
  if(!cam&&autoTV){disableTV();autoTV=false}
  dialog.close();$('race').hidden=false;syncTV();$('stage').textContent='Level '+level
  $('race').classList.toggle('light',cam&&(matchMedia('(pointer: coarse)').matches||navigator.hardwareConcurrency<=4))
- $('race').classList.toggle('dualSport',!!chosen&&num===2)
+ $('race').classList.toggle('dualSport',num===2)
  const entry=games[chosen]
  background(entry.kind)
  const args=[level,num,sfx,results]
